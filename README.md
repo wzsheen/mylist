@@ -8,6 +8,15 @@
 ![minSdk](https://img.shields.io/badge/minSdk-24-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
+## 下载安装
+
+从 [Releases](https://github.com/wzsheen/mylist/releases) 下载最新的 `yibigouxiao-vX.Y.apk`，直接装。只发 arm64 包，Android 7.0 及以上。
+
+装之前要知道两件事：
+
+- 首次打开要在设置里放开**通知权限**和**精确提醒**（系统默认是关的），否则截止提醒可能晚到或被压住。
+- 小米 / 红米还要在系统里打开**自启动**、把**省电策略**设为「无限制」，否则后台闹钟可能被清掉。这两项 App 自己改不了。
+
 ## 功能
 
 - **待办管理**：新增、编辑、完成、删除、撤销，四象限优先度，分类标签，图片附件
@@ -43,12 +52,17 @@ app/
       QuickWidget.java / WidgetStore.java / WidgetGlow.java / WidgetTick.java     桌面小组件
       SpeechBridge.java / OfflineSpeech.java / AsrClient.java                    语音
     app/src/main/res/       布局、图标、字符串
-发布/update.json            应用内更新的版本清单模板
+release/update.json          应用内更新的版本清单模板
 ```
 
 ## 自己构建
 
 需要：JDK 17+、Android SDK（compileSdk 36）、Node 18+。
+
+```bash
+git clone git@github.com:wzsheen/mylist.git
+cd mylist
+```
 
 ```bash
 cd app
@@ -81,19 +95,33 @@ keyPassword=你的口令
 
 ## 应用内更新怎么配
 
-`发布/update.json` 是一个静态 JSON，放到任意可 https 访问的地方：
+`release/update.json` 是一个静态 JSON，放到任意可 https 访问的地方：
 
 ```json
 {
-  "versionCode": 76,
-  "versionName": "1.5",
-  "url": "https://example.com/yibigouxiao-v1.5.apk",
+  "versionCode": 77,
+  "versionName": "1.6",
+  "url": "https://github.com/wzsheen/mylist/releases/download/v1.6/yibigouxiao-v1.6.apk",
   "size": 16751446,
   "notes": "这一版改了什么"
 }
 ```
 
-然后把地址填进 `index.html` 里的 `UPDATE_FEED` 常量。App 只比对 `versionCode`，下载后校验文件大小和 APK 文件头，再交给系统安装器。
+地址有两种填法，`UPDATE_FEED` 常量优先，为空时回落到 localStorage：
+
+```js
+// index.html 第 4714 行附近
+var UPDATE_FEED = 'https://raw.githubusercontent.com/wzsheen/mylist/main/release/update.json';
+```
+
+```js
+// 或者运行时临时指定，改完刷新即生效，不用重新打包
+localStorage.setItem('todo_update_feed', 'https://example.com/update.json');
+```
+
+App 只比对 `versionCode`，下载后校验文件大小和 APK 文件头（`PK`），再交给系统安装器。装之前会自动申请「安装未知应用」权限。
+
+> 国内直连 `github.com` 的下载链接不一定稳，`raw.githubusercontent.com` 也可能被墙。真要长期用，把 `update.json` 和 APK 放对象存储（COS / OSS）更靠谱，代码不用改，只换这一个地址。
 
 ## 已知限制（都是真事，不是免责声明）
 
