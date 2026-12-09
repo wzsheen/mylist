@@ -783,6 +783,22 @@
   .tag-del:hover { background: rgba(229,72,77,.1); color: var(--danger); }
   .tag-del svg { width: 13px; height: 13px; }
 
+  /* ============ 分类：长按拖拽排序 ============ */
+  .chips .chip, #tagManage .row { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .tag-sorting { touch-action: none; }
+  .chips.tag-sorting { overflow: visible; }
+  .tag-sorting .chip, .tag-sorting .row {
+    will-change: transform;
+    transition: transform .16s cubic-bezier(.2,.7,.3,1);
+  }
+  .tag-sorting .sort-drag {
+    transition: none !important; position: relative; z-index: 9;
+    box-shadow: 0 10px 22px rgba(24,12,44,.20), 0 2px 6px rgba(24,12,44,.10);
+  }
+  html[data-theme=dark] .tag-sorting .sort-drag { box-shadow: 0 12px 26px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.38); }
+  @keyframes tagJiggle { from { rotate: -1deg; } to { rotate: 1deg; } }
+  .tag-sorting .tag-jiggle { animation: tagJiggle .18s linear infinite alternate; }
+
   .add-tag-row { display: flex; gap: 8px; margin-top: 8px; }
   .add-tag-row input {
     flex: 1; height: 34px; border-radius: 9px; border: 1px solid var(--border);
@@ -3294,7 +3310,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     }
     tagManage.innerHTML = state.tags.map(function (t) {
       var count = all.filter(function (x) { return x.tagId === t.id; }).length;
-      return '<div class="row" style="cursor:default">' +
+      return '<div class="row" data-tag="' + t.id + '">' +
         '<span class="tag-dot" style="background:' + t.color + '"></span>' +
         '<span class="row-name">' + esc(t.name) + '</span>' +
         '<span class="row-val">' + count + ' 条</span>' +
@@ -4260,6 +4276,163 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       renderFilters();
       renderTasks();
     });
+
+    /* ================= 分类：长按拖拽排序 ================= */
+    var sortClickGuard = false;
+
+    function syncTagOrderDom() {
+      [tagChips, tagManage].forEach(function (box) {
+        state.tags.forEach(function (t) {
+          var node = box.querySelector('[data-tag="' + t.id + '"]');
+          if (node) box.appendChild(node);
+        });
+      });
+    }
+    function reorderTagList(id, index) {
+      var from = -1;
+      state.tags.forEach(function (t, i) { if (t.id === id) from = i; });
+      if (from < 0 || from === index || index < 0 || index >= state.tags.length) return;
+      var moved = state.tags.splice(from, 1)[0];
+      state.tags.splice(index, 0, moved);
+      syncTagOrderDom();
+      saveTags();
+    }
+
+    function initTagSort(box, selector, commit) {
+      var HOLD = 360, SLOP = 9;
+      var drag = null, timer = 0;
+
+      function items() {
+        return [].slice.call(box.querySelectorAll(selector)).filter(function (x) {
+          return x.dataset.tag && x.dataset.tag !== 'all';
+        });
+      }
+      function onTouchMove(e) {
+        if (!drag || !drag.on) return;
+        e.preventDefault();
+        var t = e.touches[0];
+        if (t) track(t.clientX, t.clientY);
+      }
+      function onTouchEnd() { if (drag && drag.on) teardown(true); }
+      function onTouchCancel() { teardown(false); }
+
+      function layout() {
+        var step = drag.step;
+        drag.list.forEach(function (x, i) {
+          if (i === drag.from) return;
+          var off = 0;
+          if (i > drag.from && i <= drag.to) off = -step;
+          else if (i < drag.from && i >= drag.to) off = step;
+          x.style.transform = off ? 'translate' + (drag.axis === 'y' ? 'Y' : 'X') + '(' + off.toFixed(1) + 'px)' : '';
+        });
+      }
+
+      function activate() {
+        if (!drag) return;
+        var list = items();
+        var idx = list.indexOf(drag.el);
+        if (idx < 0) { drag = null; return; }
+        drag.list = list;
+        drag.from = idx;
+        drag.to = idx;
+        drag.rects = list.map(function (x) { return x.getBoundingClientRect(); });
+        var self = drag.rects[idx];
+        var near = drag.rects[idx + 1] || drag.rects[idx - 1];
+        drag.axis = near ? (Math.abs(near.left - self.left) > Math.abs(near.top - self.top) ? 'x' : 'y')
+                         : (self.width > self.height ? 'x' : 'y');
+        var gap = 0;
+        if (drag.rects.length > 1) {
+          var a = drag.rects[0], b = drag.rects[1];
+          gap = drag.axis === 'y' ? Math.max(0, b.top - (a.top + a.height))
+                                  : Math.max(0, b.left - (a.left + a.width));
+        }
+        drag.step = (drag.axis === 'y' ? self.height : self.width) + gap;
+        drag.on = true;
+        box.classList.add('tag-sorting');
+        list.forEach(function (x) {
+          x.classList.add('tag-jiggle');
+          x.style.animationDelay = (-(Math.random() * 0.3)).toFixed(2) + 's';
+        });
+        drag.el.classList.remove('tag-jiggle');
+        drag.el.classList.add('sort-drag');
+        drag.el.style.transform = 'scale(1.1)';
+        sortClickGuard = true;
+        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+      }
+
+      function teardown(apply) {
+        if (!drag) return;
+        var d = drag;
+        clearTimeout(timer); timer = 0;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        window.removeEventListener('touchmove', onTouchMove);
+        window.removeEventListener('touchend', onTouchEnd);
+        window.removeEventListener('touchcancel', onTouchCancel);
+        box.classList.remove('tag-sorting');
+        d.list.forEach(function (x) {
+          x.classList.remove('tag-jiggle', 'sort-drag');
+          x.style.transform = '';
+          x.style.animationDelay = '';
+        });
+        drag = null;
+        if (apply && d.on && d.to !== d.from) commit(d.el.dataset.tag, d.to);
+        if (d.on) setTimeout(function () { sortClickGuard = false; }, 450);
+      }
+
+      function track(x, y) {
+        if (!drag) return;
+        var dx = x - drag.startX, dy = y - drag.startY;
+        if (!drag.on) {
+          if (Math.abs(dx) > SLOP || Math.abs(dy) > SLOP) teardown(false);
+          return;
+        }
+        drag.el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(1.1)';
+        var v = drag.axis === 'y' ? y : x;
+        var slot = drag.list.length;
+        for (var i = 0; i < drag.list.length; i++) {
+          var r = drag.rects[i];
+          var mid = drag.axis === 'y' ? r.top + r.height / 2 : r.left + r.width / 2;
+          if (v < mid) { slot = i; break; }
+        }
+        var to = slot > drag.from ? slot - 1 : slot;
+        if (to !== drag.to) { drag.to = to; layout(); }
+      }
+
+      function onMove(e) { track(e.clientX, e.clientY); }
+
+      function onUp() { teardown(true); }
+      function onCancel() { if (drag && !drag.on) teardown(false); }
+
+      function onDown(e) {
+        if (drag) return;
+        if (e.button) return;
+        var el = e.target.closest(selector);
+        if (!el || el.parentNode !== box) return;
+        if (el.dataset.tag === 'all' || e.target.closest('.tag-del, .tag-confirm')) return;
+        drag = { el: el, startX: e.clientX, startY: e.clientY, on: false };
+        timer = setTimeout(activate, HOLD);
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onCancel);
+        window.addEventListener('touchmove', onTouchMove, { passive: false });
+        window.addEventListener('touchend', onTouchEnd);
+        window.addEventListener('touchcancel', onTouchCancel);
+      }
+
+      box.addEventListener('pointerdown', onDown);
+      box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      box.addEventListener('selectstart', function (e) { e.preventDefault(); });
+      box.addEventListener('click', function (e) {
+        if (!sortClickGuard) return;
+        e.stopPropagation();
+        e.preventDefault();
+      }, true);
+    }
+
+    initTagSort(tagChips, '.chip', reorderTagList);
+    initTagSort(tagManage, '.row', reorderTagList);
 
     var armedDelete = null;
     function resetDelete() {
