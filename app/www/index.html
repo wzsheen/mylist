@@ -4355,7 +4355,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
         });
         drag.el.classList.remove('tag-jiggle');
         drag.el.classList.add('sort-drag');
-        drag.el.style.transform = 'scale(1.1)';
+        drag.el.style.transform = 'scale(1.01)';
         sortClickGuard = true;
         if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
       }
@@ -4388,7 +4388,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
           if (Math.abs(dx) > SLOP || Math.abs(dy) > SLOP) teardown(false);
           return;
         }
-        drag.el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(1.1)';
+        drag.el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(1.01)';
         var v = drag.axis === 'y' ? y : x;
         var slot = drag.list.length;
         for (var i = 0; i < drag.list.length; i++) {
