@@ -815,22 +815,31 @@
   #versionNote .version-link { color: var(--accent); font-weight: 600; }
   #versionNote.busy .version-link { color: var(--text-3); font-weight: 500; }
 
-  .update-card {
-    margin: 4px 0 8px; padding: 12px 14px;
-    border-radius: 14px; background: var(--accent-soft);
-    border: 1px solid var(--accent-line);
-    text-align: left;
+  /* 更新弹窗：独立 overlay，z-index 压在设置面板(100)之上 */
+  #updateOverlay { z-index: 120; }
+  .update-sheet { max-width: 400px; }
+  /* 移动端 .sheet-head 被改成 flex-start（设置页是"返回+标题"靠左），
+     弹窗要"标题左、关闭右"，用更高特异性压回来 */
+  .update-sheet .sheet-head {
+    padding: 18px 16px 8px;
+    justify-content: space-between; gap: 0;
   }
-  .update-card[hidden] { display: none; }
-  .update-card-head {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-    font-size: 13px; color: var(--text);
+  .update-sheet .sheet-head h2 { flex: 1; min-width: 0; padding-right: 8px; }
+  /* 全局 button 规则会给所有按钮加玻璃底和描边，必须用 id 才压得住 */
+  #updateClose {
+    flex: none; width: 30px; height: 30px; padding: 0;
+    border: 0; border-radius: 8px; background: transparent; box-shadow: none;
+    color: var(--text-3); display: grid; place-items: center;
+    -webkit-tap-highlight-color: transparent;
   }
-  .update-card-head strong { font-weight: 600; }
-  .update-card-head span { font-size: 11px; color: var(--text-3); flex: none; }
+  #updateClose:active { background: var(--accent-soft); color: var(--accent); }
+  #updateClose svg { width: 16px; height: 16px; }
+  .update-sheet .sheet-body { padding: 0 18px calc(18px + env(safe-area-inset-bottom)); }
+  .update-meta { font-size: 12px; color: var(--text-3); margin-bottom: 10px; }
   .update-notes {
-    margin: 6px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-2);
+    margin: 0; font-size: 13px; line-height: 1.62; color: var(--text-2);
     white-space: pre-wrap; word-break: break-word;
+    max-height: 42vh; overflow-y: auto;
   }
   .update-notes:empty { display: none; }
   #updateGo {
@@ -841,7 +850,7 @@
   #updateGo:active { opacity: .82; }
   #updateGo[disabled] { opacity: .6; }
   .update-bar {
-    height: 3px; margin-top: 8px; border-radius: 2px; overflow: hidden;
+    height: 4px; margin-top: 10px; border-radius: 2px; overflow: hidden;
     background: var(--border);
   }
   .update-bar[hidden] { display: none; }
@@ -2178,19 +2187,27 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
 
       <div class="update-block">
         <button class="version version-btn" type="button" id="versionNote">
-          <span id="versionText">v1.4</span>
+          <span id="versionText">v1.3</span>
           <span class="version-link" id="updateCheckLabel">检查更新</span>
         </button>
-        <div class="update-card" id="updateCard" hidden>
-          <div class="update-card-head">
-            <strong id="updateTitle">发现新版本</strong>
-            <span id="updateMeta"></span>
-          </div>
-          <p class="update-notes" id="updateNotes"></p>
-          <button class="update-go" type="button" id="updateGo">下载并安装</button>
-          <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
-        </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="updateOverlay" hidden>
+  <div class="sheet update-sheet" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+    <div class="sheet-head">
+      <h2 id="updateTitle">发现新版本</h2>
+      <button class="icon-btn" id="updateClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="update-meta" id="updateMeta"></div>
+      <p class="update-notes" id="updateNotes"></p>
+      <button class="update-go" type="button" id="updateGo">下载并安装</button>
+      <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     </div>
   </div>
 </div>
@@ -4745,7 +4762,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     return {
       label: document.getElementById('updateCheckLabel'),
       text: document.getElementById('versionText'),
-      card: document.getElementById('updateCard'),
+      overlay: document.getElementById('updateOverlay'),
       title: document.getElementById('updateTitle'),
       meta: document.getElementById('updateMeta'),
       notes: document.getElementById('updateNotes'),
@@ -4786,9 +4803,8 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
 
   function showUpdateCard(info) {
     var els = updateEls();
-    if (!els.card) return;
+    if (!els.overlay) return;
     updateState.info = info;
-    els.card.hidden = false;
     els.title.textContent = '发现新版本 v' + (info.versionName || '');
     var meta = [];
     if (sizeText(info.size)) meta.push(sizeText(info.size));
@@ -4798,12 +4814,19 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     resetUpdateGo('下载并安装');
     els.bar.hidden = true;
     els.fill.style.width = '0%';
+    els.overlay.hidden = false;
   }
 
   function hideUpdateCard() {
     var els = updateEls();
-    if (els.card) els.card.hidden = true;
+    if (els.overlay) els.overlay.hidden = true;
     updateState.info = null;
+  }
+
+  /* 下载没走完就先别关：关了用户会以为取消，其实原生还在跑 */
+  function closeUpdateDialog() {
+    if (updateState.downloading) { toast('正在下载，完成后会自动打开安装器'); return; }
+    hideUpdateCard();
   }
 
   function checkUpdate() {
@@ -4863,7 +4886,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     if (msg.type === 'progress') {
       updateState.downloading = true;
       setProgress(msg.percent || 0);
-      if (els.go) els.go.textContent = '下载中 ' + (msg.percent || 0) + '%';
+      if (els.go) { els.go.disabled = true; els.go.textContent = '下载中 ' + (msg.percent || 0) + '%'; }
       return;
     }
 
@@ -4897,13 +4920,19 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     if (!row) return;
     renderVersionLabel();
     row.addEventListener('click', function () {
-      if (updateState.info && !document.getElementById('updateCard').hidden) {
-        startUpdateDownload();
-        return;
-      }
       checkUpdate();
     });
     document.getElementById('updateGo').addEventListener('click', startUpdateDownload);
+
+    var overlay = document.getElementById('updateOverlay');
+    var closeBtn = document.getElementById('updateClose');
+    if (closeBtn) closeBtn.addEventListener('click', closeUpdateDialog);
+    if (overlay) {
+      /* 点遮罩空白处关闭，点面板内部不关 */
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeUpdateDialog();
+      });
+    }
   })();
 
   /* 通知点进来要定位到那条任务：列表可能还没画出来，重试几次再放弃 */
@@ -5127,6 +5156,8 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
   /* 系统返回键 / 左右滑动返回：按层级从内到外关闭，返回 true 表示已消费，false 交给原生退出 */
   window.__appBack = function () {
     try {
+      var uo = document.getElementById('updateOverlay');
+      if (uo && !uo.hidden) { closeUpdateDialog(); return true; }
       if (!lightbox.hidden) { closeLightbox(); return true; }
       if (!settingsOverlay.hidden) { closeSettings(); return true; }
       if (statsPanel.classList.contains('open')) { closeStats(); return true; }
