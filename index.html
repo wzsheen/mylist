@@ -4295,6 +4295,9 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       var moved = state.tags.splice(from, 1)[0];
       state.tags.splice(index, 0, moved);
       syncTagOrderDom();
+      /* 默认分类跟随排序后的第一位，输入框左侧圆点同步刷新 */
+      state.activeTagId = state.tags[0] ? state.tags[0].id : null;
+      renderTagPick();
       saveTags();
     }
 
@@ -4640,9 +4643,8 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
         return dbPut('meta', { key: 'tags', value: state.tags });
       }
     }).then(function () {
-      if (!state.tags.some(function (t) { return t.id === state.activeTagId; })) {
-        state.activeTagId = state.tags[0] ? state.tags[0].id : null;
-      }
+      /* 默认分类始终取排序后的第一位，保证输入框圆点与分类顺序一致 */
+      state.activeTagId = state.tags[0] ? state.tags[0].id : null;
     });
   }
 
