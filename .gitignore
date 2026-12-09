@@ -49,3 +49,11 @@ Todo宣传资料/
 # ---- 本地预览脚本（Windows 专用，只留本机）----
 启动.bat
 启动-手机.bat
+
+# ---- 设计过程稿（已移到 草稿/设计稿/）----
+# 运行只认 glass-purple.png / glass-teal.png 两张，下列都不要
+yibigouxiao-*.svg
+yibigouxiao-glass.png
+mylist-logo-*.svg
+todo-a-dark.svg
+todo-b-light.svg
