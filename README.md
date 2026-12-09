@@ -41,7 +41,6 @@
 
 ```
 index.html                  前端全部代码：样式、逻辑、视图都在这一个文件里
-启动.bat / 启动-手机.bat     本地起静态服务预览
 app/
   www/                      Capacitor 的 webDir（发布前把 index.html 复制进来）
   android/                  Android 工程
@@ -54,6 +53,18 @@ app/
     app/src/main/res/       布局、图标、字符串
 release/update.json          应用内更新的版本清单模板
 ```
+
+## 只想看界面，不装 APK
+
+`index.html` 是自包含的单文件，起个静态服务就能直接用：
+
+```bash
+python3 -m http.server 8765        # Windows 用 py -m http.server 8765
+```
+
+然后打开 `http://localhost:8765/index.html`。
+
+**不要直接双击 `index.html`**：`file://` 打开时浏览器会把它当不安全来源，麦克风权限被禁，语音输入用不了；走 `http://localhost` 才行。原生那部分（小组件、系统通知、应用内更新）在浏览器里本来就不存在，会静默跳过。
 
 ## 自己构建
 
