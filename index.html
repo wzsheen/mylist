@@ -4707,11 +4707,11 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
 
   /* ================= 应用内更新 =================
      更新源就是一个静态 JSON，放对象存储 / 服务器 / 任意 https 静态托管都行：
-       { "versionCode": 76, "versionName": "1.5",
-         "url": "https://.../yibigouxiao-v1.5.apk", "size": 17520000, "notes": "改了什么" }
+       { "versionCode": 77, "versionName": "1.3",
+         "url": "https://.../yibigouxiao-v1.3.apk", "size": 17520000, "notes": "改了什么" }
      页面只负责比对 versionCode 和显示；下载、进度、调系统安装器全交给原生。
      地址留空时这行会提示"还没配置更新源"，不会假装检查成功。 */
-  var UPDATE_FEED = '';
+  var UPDATE_FEED = 'https://raw.githubusercontent.com/wzsheen/mylist/main/release/update.json';
   var UPDATE_FEED_KEY = 'todo_update_feed';
   var updateState = { checking: false, downloading: false, info: null };
 
@@ -4732,7 +4732,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
         if (info && info.versionName) return { name: String(info.versionName), code: Number(info.versionCode) || 0 };
       } catch (e) {}
     }
-    return { name: '1.5', code: 0 };
+    return { name: '1.3', code: 0 };
   }
 
   function sizeText(bytes) {
