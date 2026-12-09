@@ -1,7 +1,7 @@
 {
-  "versionCode": 78,
+  "versionCode": 79,
   "versionName": "1.3",
   "url": "https://gh-proxy.org/https://github.com/wzsheen/mylist/releases/download/v1.3/mylist-v1.3-Android.apk",
-  "size": 16754306,
-  "notes": "- 分类支持长按拖拽排序，首页分类与设置内列表同步\n- 新建任务的默认分类跟随排序后的第一位\n- 截止提醒：到期前 2 小时 / 1 小时 / 逾期 3 小时\n- 设置页底部「检查更新」改为独立弹窗"
+  "size": 16755430,
+  "notes": "- 启动时自动检查更新，有新版本从底部弹出提示\n- 分类支持长按拖拽排序，首页分类与设置内列表同步\n- 新建任务的默认分类跟随排序后的第一位\n- 截止提醒：到期前 2 小时 / 1 小时 / 逾期 3 小时"
 }
