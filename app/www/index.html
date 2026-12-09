@@ -831,42 +831,61 @@
   #versionNote .version-link { color: var(--accent); font-weight: 600; }
   #versionNote.busy .version-link { color: var(--text-3); font-weight: 500; }
 
-  /* 更新弹窗：独立 overlay，z-index 压在设置面板(100)之上 */
-  #updateOverlay { z-index: 120; }
-  .update-sheet { max-width: 400px; }
+  /* 更新弹窗：B 版「底部抽屉」，独立 overlay，z-index 压在设置面板(100)之上 */
+  #updateOverlay { z-index: 120; align-items: flex-end; padding: 0 10px calc(8px + env(safe-area-inset-bottom)); }
+  .update-sheet {
+    max-width: 420px; border-radius: 26px;
+    animation: updateUp .26s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes updateUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: none; }
+  }
+  .update-grab {
+    flex: none; width: 36px; height: 4px; margin: 9px auto 0; border-radius: 99px;
+    background: var(--border-strong, var(--border)); opacity: .8;
+  }
   /* 移动端 .sheet-head 被改成 flex-start（设置页是"返回+标题"靠左），
      弹窗要"标题左、关闭右"，用更高特异性压回来 */
   .update-sheet .sheet-head {
-    padding: 18px 16px 8px;
-    justify-content: space-between; gap: 0;
+    padding: 13px 16px 4px; align-items: flex-start;
+    justify-content: space-between; gap: 10px;
   }
-  .update-sheet .sheet-head h2 { flex: 1; min-width: 0; padding-right: 8px; }
+  .update-head-txt { flex: 1; min-width: 0; }
+  .update-sheet .sheet-head h2 {
+    font-size: 16.5px; font-weight: 600; line-height: 1.25; letter-spacing: .2px;
+  }
   /* 全局 button 规则会给所有按钮加玻璃底和描边，必须用 id 才压得住 */
   #updateClose {
-    flex: none; width: 30px; height: 30px; padding: 0;
-    border: 0; border-radius: 8px; background: transparent; box-shadow: none;
+    flex: none; width: 26px; height: 26px; padding: 0;
+    border: 1px solid var(--border); border-radius: 50%;
+    background: var(--card-2); box-shadow: none;
     color: var(--text-3); display: grid; place-items: center;
     -webkit-tap-highlight-color: transparent;
   }
   #updateClose:active { background: var(--accent-soft); color: var(--accent); }
-  #updateClose svg { width: 16px; height: 16px; }
-  .update-sheet .sheet-body { padding: 0 18px calc(18px + env(safe-area-inset-bottom)); }
-  .update-meta { font-size: 12px; color: var(--text-3); margin-bottom: 10px; }
-  .update-notes {
-    margin: 0; font-size: 13px; line-height: 1.62; color: var(--text-2);
-    white-space: pre-wrap; word-break: break-word;
-    max-height: 42vh; overflow-y: auto;
+  #updateClose svg { width: 14px; height: 14px; }
+  .update-sheet .sheet-body { padding: 0 16px calc(14px + env(safe-area-inset-bottom)); }
+  .update-meta { font-size: 11.5px; color: var(--text-3); margin-top: 5px; }
+  .update-list {
+    list-style: none; margin: 13px 0 0; padding: 0;
+    max-height: 38vh; overflow-y: auto;
   }
-  .update-notes:empty { display: none; }
-  #updateGo {
-    display: block; width: 100%; height: 36px; margin-top: 10px; padding: 0;
-    border: 0; border-radius: 10px; background: var(--accent); color: #fff;
-    font: inherit; font-size: 13px; font-weight: 600; box-shadow: none;
+  .update-list:empty { display: none; }
+  .update-list li {
+    display: flex; gap: 9px; align-items: flex-start;
+    font-size: 13px; line-height: 1.5; color: var(--text-2); margin-bottom: 8px;
+    word-break: break-word;
   }
-  #updateGo:active { opacity: .82; }
-  #updateGo[disabled] { opacity: .6; }
+  .update-list li:last-child { margin-bottom: 0; }
+  .update-list li::before {
+    content: "✓"; flex: 0 0 15px; height: 15px; margin-top: 2px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 9px; font-weight: 700;
+    background: var(--accent-soft, color-mix(in srgb, var(--accent) 16%, transparent));
+    color: var(--accent);
+  }
   .update-bar {
-    height: 4px; margin-top: 10px; border-radius: 2px; overflow: hidden;
+    height: 4px; margin-top: 13px; border-radius: 2px; overflow: hidden;
     background: var(--border);
   }
   .update-bar[hidden] { display: none; }
@@ -874,6 +893,25 @@
     display: block; height: 100%; width: 0; border-radius: 2px;
     background: var(--accent); transition: width .18s ease;
   }
+  .update-actions { display: flex; gap: 9px; margin-top: 15px; }
+  #updateGo {
+    flex: 1; min-width: 0; height: 46px; padding: 0;
+    border: 0; border-radius: 15px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent));
+    color: #fff; font: inherit; font-size: 14.5px; font-weight: 600; box-shadow: none;
+  }
+  :root[data-theme=dark] #updateGo,
+  :root:root[data-theme="dark"] #updateGo { color: #1a1226; }
+  #updateGo:active { opacity: .82; }
+  #updateGo[disabled] { opacity: .6; }
+  #updateLater {
+    flex: 0 0 84px; height: 46px; padding: 0;
+    border: 1px solid var(--border); border-radius: 15px;
+    background: var(--card-2); color: var(--text-2);
+    font: inherit; font-size: 13px; box-shadow: none;
+  }
+  #updateLater:active { opacity: .7; }
+  #updateLater[disabled] { opacity: .5; }
 
   .new-tag-btn {
     display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -2213,17 +2251,23 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
 
 <div class="overlay" id="updateOverlay" hidden>
   <div class="sheet update-sheet" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+    <div class="update-grab" aria-hidden="true"></div>
     <div class="sheet-head">
-      <h2 id="updateTitle">发现新版本</h2>
+      <div class="update-head-txt">
+        <h2 id="updateTitle">新版本</h2>
+        <div class="update-meta" id="updateMeta"></div>
+      </div>
       <button class="icon-btn" id="updateClose" aria-label="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
     <div class="sheet-body">
-      <div class="update-meta" id="updateMeta"></div>
-      <p class="update-notes" id="updateNotes"></p>
-      <button class="update-go" type="button" id="updateGo">下载并安装</button>
+      <ul class="update-list" id="updateNotes"></ul>
       <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
+      <div class="update-actions">
+        <button class="update-go" type="button" id="updateGo">更新</button>
+        <button class="update-later" type="button" id="updateLater">稍后</button>
+      </div>
     </div>
   </div>
 </div>
@@ -4905,15 +4949,28 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
      地址留空时这行会提示"还没配置更新源"，不会假装检查成功。 */
   var UPDATE_FEED = 'https://raw.githubusercontent.com/wzsheen/mylist/main/release/update.json';
   var UPDATE_FEED_KEY = 'todo_update_feed';
-  var updateState = { checking: false, downloading: false, info: null };
+  var UPDATE_SKIP_KEY = 'todo_update_skip';
+  var updateState = { checking: false, downloading: false, info: null, silent: false };
+
+  /* 用户在启动弹窗上点过「稍后」的版本号：同一版本下次启动不再自动弹，
+     设置页手动点「检查更新」时仍然照常弹 */
+  function skippedVersionCode() {
+    try { return Number(localStorage.getItem(UPDATE_SKIP_KEY)) || 0; } catch (e) { return 0; }
+  }
+  function markSkippedVersion(code) {
+    try { localStorage.setItem(UPDATE_SKIP_KEY, String(Number(code) || 0)); } catch (e) {}
+  }
 
   function updateBridgeRef() {
     return window.NativeUpdate && typeof window.NativeUpdate.check === 'function' ? window.NativeUpdate : null;
   }
 
+  /* localStorage 里存了地址就用它（方便本地调试换源），否则用写死的常量 */
   function feedUrl() {
-    if (UPDATE_FEED) return UPDATE_FEED;
-    try { return localStorage.getItem(UPDATE_FEED_KEY) || ''; } catch (e) { return ''; }
+    var custom = '';
+    try { custom = (localStorage.getItem(UPDATE_FEED_KEY) || '').trim(); } catch (e) {}
+    if (custom) return custom;
+    return UPDATE_FEED;
   }
 
   function currentVersion() {
@@ -4954,8 +5011,9 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     if (!updateBridgeRef()) els.label.textContent = '本地优先';
   }
 
-  function setChecking(on) {
+  function setChecking(on, silent) {
     updateState.checking = on;
+    if (silent) return; /* 启动时的静默检查不碰版本行文字 */
     var els = updateEls();
     if (!els.label) return;
     els.label.textContent = on ? '检查中…' : '检查更新';
@@ -4966,7 +5024,23 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     var els = updateEls();
     if (!els.go) return;
     els.go.disabled = false;
-    els.go.textContent = label || '下载并安装';
+    els.go.textContent = label || '更新';
+    var later = document.getElementById('updateLater');
+    if (later) later.disabled = false;
+  }
+
+  /* 更新说明存成几行「- xxx」，这里拆成带 ✓ 的条目；没有短横线就整段按行拆 */
+  function renderUpdateNotes(text) {
+    var box = document.getElementById('updateNotes');
+    if (!box) return;
+    box.innerHTML = '';
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var s = line.replace(/^\s*[-•·*\u2022]\s*/, '').trim();
+      if (!s) return;
+      var li = document.createElement('li');
+      li.textContent = s;
+      box.appendChild(li);
+    });
   }
 
   function setProgress(percent) {
@@ -4980,13 +5054,13 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     var els = updateEls();
     if (!els.overlay) return;
     updateState.info = info;
-    els.title.textContent = '发现新版本 v' + (info.versionName || '');
+    els.title.textContent = '新版本 v' + (info.versionName || '');
     var meta = [];
     if (sizeText(info.size)) meta.push(sizeText(info.size));
-    meta.push('当前 v' + currentVersion().name);
+    meta.push('覆盖安装，数据不丢');
     els.meta.textContent = meta.join(' · ');
-    els.notes.textContent = info.notes || '';
-    resetUpdateGo('下载并安装');
+    renderUpdateNotes(info.notes || '');
+    resetUpdateGo('更新');
     els.bar.hidden = true;
     els.fill.style.width = '0%';
     els.overlay.hidden = false;
@@ -5001,25 +5075,38 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
   /* 下载没走完就先别关：关了用户会以为取消，其实原生还在跑 */
   function closeUpdateDialog() {
     if (updateState.downloading) { toast('正在下载，完成后会自动打开安装器'); return; }
+    /* 关掉等同于「稍后」：同一版本不再自动弹，手动检查不受影响 */
+    if (updateState.info) markSkippedVersion(updateState.info.versionCode);
     hideUpdateCard();
   }
 
-  function checkUpdate() {
+  function checkUpdate(opts) {
+    var silent = !!(opts && opts.silent);
     var bridge = updateBridgeRef();
-    if (!bridge) { toast('网页版没有更新功能，装到手机上才有'); return; }
+    if (!bridge) {
+      if (!silent) toast('网页版没有更新功能，装到手机上才有');
+      return;
+    }
     if (updateState.checking || updateState.downloading) return;
     var feed = feedUrl();
-    if (!feed) { toast('还没配置更新源，填一个 update.json 地址就能用'); return; }
-    setChecking(true);
+    if (!feed) {
+      if (!silent) toast('还没配置更新源，填一个 update.json 地址就能用');
+      return;
+    }
+    updateState.silent = silent;
+    setChecking(true, silent);
     try {
       bridge.check(feed, currentVersion().code);
     } catch (e) {
       setChecking(false);
-      toast('检查更新失败：' + (e && e.message ? e.message : '未知错误'));
+      updateState.silent = false;
+      if (!silent) toast('检查更新失败：' + (e && e.message ? e.message : '未知错误'));
       return;
     }
     /* 原生那边有超时，这里再兜一层，避免按钮永远卡在"检查中" */
-    setTimeout(function () { if (updateState.checking) setChecking(false); }, 25000);
+    setTimeout(function () {
+      if (updateState.checking) { setChecking(false); updateState.silent = false; }
+    }, 25000);
   }
 
   function startUpdateDownload() {
@@ -5052,8 +5139,22 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     var els = updateEls();
 
     if (msg.type === 'check') {
-      setChecking(false);
-      if (!msg.newer) { hideUpdateCard(); toast('已是最新版本 v' + currentVersion().name); return; }
+      var silent = updateState.silent;
+      setChecking(false, silent);
+      updateState.silent = false;
+      if (!msg.newer) {
+        /* 启动自动检查：没有新版本就什么都不做，连提示都不要 */
+        if (!silent) toast('已是最新版本 v' + currentVersion().name);
+        return;
+      }
+      /* 启动自动检查：这一版被点过「稍后」，就不再打扰 */
+      if (silent && skippedVersionCode() === Number(msg.versionCode || 0)) return;
+      /* 用户正在输入 / 录音 / 编辑条目时先不弹，免得抢焦点，下次启动再说 */
+      if (silent) {
+        var ae = document.activeElement;
+        var typing = ae && (ae.id === 'taskInput' || ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT');
+        if (typing || state.listening || state.editingId) return;
+      }
       showUpdateCard(msg);
       return;
     }
@@ -5062,6 +5163,8 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       updateState.downloading = true;
       setProgress(msg.percent || 0);
       if (els.go) { els.go.disabled = true; els.go.textContent = '下载中 ' + (msg.percent || 0) + '%'; }
+      var laterBtn = document.getElementById('updateLater');
+      if (laterBtn) laterBtn.disabled = true;
       return;
     }
 
@@ -5081,8 +5184,11 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     }
 
     if (msg.type === 'error') {
+      var wasSilent = updateState.silent;
       setChecking(false);
+      updateState.silent = false;
       updateState.downloading = false;
+      if (wasSilent) return;
       resetUpdateGo('重试下载');
       toast(msg.message || '更新失败');
     }
@@ -5098,6 +5204,17 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       checkUpdate();
     });
     document.getElementById('updateGo').addEventListener('click', startUpdateDownload);
+
+    /* 「稍后」/×：记下跳过的是哪一版，下次启动同一版本不再自动弹，
+        但设置页手动点「检查更新」依旧能查出来 */
+    var laterBtn = document.getElementById('updateLater');
+    if (laterBtn) {
+      laterBtn.addEventListener('click', function () {
+        if (updateState.downloading) { toast('正在下载，完成后会自动打开安装器'); return; }
+        if (updateState.info) markSkippedVersion(updateState.info.versionCode);
+        hideUpdateCard();
+      });
+    }
 
     var overlay = document.getElementById('updateOverlay');
     var closeBtn = document.getElementById('updateClose');
@@ -5399,6 +5516,14 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       // 冷启动时 onResume 的那次回放可能赶在页面脚本之前（渲染进程被冻结时 eval 会丢），
       // 数据库就绪后再兜底回放一次桌面操作
       syncFromWidget();
+      /* 启动后静默检查一次更新：有新版本才弹抽屉，没有就什么都不做。
+         延后 1.6 秒，让首页先画完，也避开语音/小组件回放的抢跑。 */
+      setTimeout(function () {
+        if (document.hidden) return;
+        var overlay = document.getElementById('updateOverlay');
+        if (overlay && !overlay.hidden) return;
+        checkUpdate({ silent: true });
+      }, 1600);
       if (!window.isSecureContext) {
         setTimeout(function () {
           toast('当前以本地文件方式打开，语音和部分功能受限，建议用「启动.bat」');
