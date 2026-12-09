@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">一笔勾消</string>
+    <string name="title_activity_main">一笔勾消</string>
+    <string name="package_name">com.sheenlee.todolist</string>
+    <string name="custom_url_scheme">com.sheenlee.todolist</string>
+    <string name="widget_desc">桌面直接勾掉待办，或按一下用语音记一条</string>
+    <string name="widget_channel">小组件语音</string>
+    <string name="widget_listening">正在听你说话…</string>
+    <string name="reminder_channel">截止提醒</string>
+    <string name="reminder_channel_desc">任务到期前 2 小时、1 小时各提醒一次，逾期 3 小时再提醒一次</string>
+</resources>

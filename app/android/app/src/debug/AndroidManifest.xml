@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 只给 debug 包用：把小组件接收器与语音服务临时开放，方便用 adb 直接验证勾选/录音链路。
+     release 包里它们依然是 exported=false，外部无法调用。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <receiver
+            android:name=".QuickWidget"
+            android:exported="true"
+            tools:replace="android:exported" />
+        <service
+            android:name=".WidgetVoiceService"
+            android:exported="true"
+            tools:replace="android:exported" />
+    </application>
+</manifest>

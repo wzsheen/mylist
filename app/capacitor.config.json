@@ -1,0 +1,13 @@
+{
+  "appId": "com.sheenlee.todolist",
+  "appName": "一笔勾消",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": true
+  }
+}

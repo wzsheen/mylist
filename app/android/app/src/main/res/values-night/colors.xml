@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色主题冷启动底色，与 index.html 里 html[data-theme="dark"] body 的
+         background-color:#0b0913 一致 -->
+    <color name="launch_bg">#FF0B0913</color>
+</resources>

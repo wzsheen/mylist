@@ -1,0 +1,47 @@
+# ---- 安装包与构建产物：不进仓库 ----
+*.apk
+*.aab
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/app/src/main/assets/public/
+app/android/capacitor-cordova-android-plugins/
+node_modules/
+
+# ---- 本机配置与签名：绝不入库 ----
+app/android/local.properties
+app/android/keystore/
+app/android/keystore.properties
+*.jks
+*.keystore
+
+# ---- 过程素材与宣传稿：只留在本地 ----
+草稿/
+预览图/
+TodoList-Promo/
+TodoList-Promo-Wide/
+
+# ---- 设计迭代的中间导出件 ----
+bg-compare-dark.png
+bg-compare-light.png
+bg-gradient-preview.html
+bg-gradient-preview.png
+f1.png
+f2.png
+g1.png
+q3.png
+q4.png
+s6.png
+x2.png
+design-preview.html
+app-visual-review.html
+界面预览-静态版.html
+
+# ---- 系统与协作工具的本地文件 ----
+.workbuddy/
+.DS_Store
+Thumbs.db
+*.log
+
+# ---- 宣传视频（体量大，放 Release 或别处）----
+Todo宣传资料/

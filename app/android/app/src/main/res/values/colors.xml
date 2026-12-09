@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 冷启动底色，必须与 index.html 里浅色主题的 body 底色一致，
+         否则深色主题下会先闪一帧白。夜间版本见 values-night/colors.xml -->
+    <color name="launch_bg">#FFF4F2F8</color>
+</resources>
