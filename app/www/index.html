@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0D12">
 <title>一笔勾消</title>
+<script>if (/Electron\//.test(navigator.userAgent)) document.documentElement.classList.add('shell');</script>
 <style>
   /* ================= 主题变量 ================= */
   :root {
@@ -1492,6 +1493,12 @@ html[data-theme=dark] #settingsBtn:hover {
 .topbar .brand .logo { display:grid; place-items:center; grid-column:1; grid-row:1; }
 .topbar .brand h1 { grid-column:2; grid-row:1; margin:0; }
 .topbar .brand-sub { grid-column:1 / -1; grid-row:2; margin:0; }
+/* 桌面壳：图标和名称已在窗口标题栏，页内顶栏只留日期与星期 */
+html.shell .topbar .brand { display:block; }
+html.shell .topbar .brand > .logo,
+html.shell .topbar .brand h1,
+html.shell .topbar .brand-sub > :not(#todayLabel) { display:none !important; }
+html.shell .topbar .brand-sub { margin:0; }
 
 :root {--glass-glint:#ffffffd9;--glass-rim:#ffffffdb;--glass-edge:#fff;--glass-depth:#666eb425;--glass-shadow:#5366a266}
 :root[data-theme=dark] {--glass-glint:#ffffff25;--glass-rim:#a7dfef52;--glass-edge:#e9fcff4d;--glass-depth:#050a14aa;--glass-shadow:#000c}
