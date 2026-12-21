@@ -1532,6 +1532,16 @@ html.shell .topbar .brand-sub { margin:0; }
 /* 桌面壳输入区按钮：与上方分类标签一致，改成胶囊圆角 */
 html.shell .composer .tool,
 html.shell .composer .tag-pick { border-radius: 999px; }
+/* 桌面壳：有草稿时「添加」按钮恢复亮紫底 + 深色字。
+   通用按钮玻璃底规则权重更高，会把 .btn-primary 的亮紫底压成卡片色，深色主题下深紫文字就看不见了 */
+html.shell body.has-draft .composer #addBtn {
+  border-radius: 999px;
+  border-color: transparent;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 76%, white), var(--accent) 58%, color-mix(in srgb, var(--accent) 86%, #7a5cc0));
+  color: #24113b;
+  box-shadow: inset 0 1px 0 #ffffff8c, 0 6px 16px -8px color-mix(in srgb, var(--accent) 72%, transparent);
+}
+html.shell body.has-draft .composer #addBtn:hover { filter: brightness(1.06); }
 /* 桌面壳输入区：去掉输入框自身的底与描边，与输入卡片融为一体；空置时在占位文字前显示闪烁光标 */
 html.shell .composer #taskInput {
   padding-inline: 12px 8px;
