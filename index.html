@@ -1056,6 +1056,13 @@
       scrollbar-width: thin;
       scrollbar-color: color-mix(in srgb, var(--accent) 42%, transparent) transparent;
     }
+    /* 底部不显示「共 N 条任务」文字，列表与右侧统计底边对齐；两列底部渐隐，避免滚动内容被硬截断 */
+    html.shell #listFoot { display: none; }
+    html.shell #taskList,
+    html.shell .panel {
+      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent 100%);
+    }
   }
 
   @media (max-width: 1080px) {
