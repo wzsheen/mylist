@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 只为本机调试放行明文：模拟器里用 http://10.0.2.2 搭本地更新源验证下载链路。
-     正式更新源必须是 https，其他域继续保持"禁明文"的默认策略。 -->
+<!-- 局域网同步是同一 Wi-Fi 下的直连，对端地址是任意私有 IP（192.168.x.x / 10.x.x.x），
+     系统只支持按域名放行明文、不能按网段放行，所以这里全局放开明文。
+     正式更新源仍然必须走 https；页面只加载本地资源，不受影响。 -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
+    <base-config cleartextTrafficPermitted="true" />
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">10.0.2.2</domain>
         <domain includeSubdomains="false">localhost</domain>

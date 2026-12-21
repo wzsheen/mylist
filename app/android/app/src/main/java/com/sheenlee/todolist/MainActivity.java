@@ -71,6 +71,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     SpeechBridge speechBridge;
+    SyncBridge syncBridge;
     private ImageFileChooser imageFileChooser;
     private WebView bridgeWebView;
 
@@ -191,6 +192,14 @@ public class MainActivity extends BridgeActivity {
         webView.addJavascriptInterface(new UpdateBridge(), "NativeUpdate");
         speechBridge = new SpeechBridge(this, webView);
         webView.addJavascriptInterface(speechBridge, "NativeSpeech");
+
+        /* 局域网同步：只挂在主界面；小组件的透明输入窗（QuickCaptureActivity）继承本类，不参与 */
+        if (!(this instanceof QuickCaptureActivity)) {
+            syncBridge = SyncBridge.get(getApplicationContext());
+            syncBridge.attach(this, webView);
+            webView.addJavascriptInterface(syncBridge, "NativeSync");
+            webView.addJavascriptInterface(syncBridge.callbackReceiver(), "__lanNative");
+        }
 
         webView.getViewTreeObserver().addOnGlobalLayoutListener(this::updateSafeTop);
         webView.post(this::updateSafeTop);

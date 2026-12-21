@@ -4269,6 +4269,23 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     return window.NativeSync && typeof window.NativeSync.status === 'function' ? window.NativeSync : null;
   }
 
+  /* 桌面端桥返回 Promise/对象，安卓原生桥同步返回 JSON 字符串；这里统一成对象 */
+  function lanParse(v) {
+    if (typeof v === 'string' && v) {
+      try { return JSON.parse(v); } catch (e) { return v; }
+    }
+    return v;
+  }
+  function lanCall(fn, arg) {
+    var bridge = lanBridge();
+    if (!bridge || typeof bridge[fn] !== 'function') return Promise.resolve(null);
+    try {
+      return Promise.resolve(bridge[fn](arg)).then(lanParse);
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  }
+
   function lanPeerVal(st, p) {
     if (!p.online) return '离线';
     if (!p.trusted) return '点击配对 ›';
@@ -4352,11 +4369,10 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     var list = document.getElementById('lanPeers');
     if (!toggle || !list) return;
     toggle.addEventListener('click', function () {
-      var bridge = lanBridge();
-      if (!bridge) return;
+      if (!lanBridge()) return;
       var turningOn = !(lanStatus && lanStatus.enabled);
       toast(turningOn ? '正在开启局域网同步…' : '已关闭局域网同步');
-      Promise.resolve(bridge.setEnabled(turningOn)).then(function (st) {
+      lanCall('setEnabled', turningOn).then(function (st) {
         lanApplyStatus(st);
         if (!turningOn) return;
         if (st && st.error) toast('开启失败：' + st.error);
@@ -4366,13 +4382,12 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       });
     });
     list.addEventListener('click', function (e) {
-      var bridge = lanBridge();
-      if (!bridge) return;
+      if (!lanBridge()) return;
       var forgetBtn = e.target && e.target.closest ? e.target.closest('[data-lan-forget]') : null;
       if (forgetBtn) {
         var fid = forgetBtn.getAttribute('data-lan-forget');
         if (!confirm('解除与这台设备的配对？解除后要重新配对才能再同步。')) return;
-        Promise.resolve(bridge.forget(fid)).then(function (st) {
+        lanCall('forget', fid).then(function (st) {
           lanApplyStatus(st);
           toast('已解除配对');
         });
@@ -4385,14 +4400,16 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       if (!peer) return;
       if (peer.trusted) {
         toast('正在与 ' + peer.name + ' 同步…');
-        Promise.resolve(bridge.sync(id)).then(function (r) {
-          if (r && !r.ok) toast('同步失败：' + (r.error || '未知原因'));
+        lanCall('sync', id).then(function (r) {
+          if (!r || r.pending) return;   /* 安卓端异步执行，结果由 onSyncEvent 通知 */
+          if (!r.ok) toast('同步失败：' + (r.error || '未知原因'));
         }).catch(function (err) {
           toast('同步失败：' + (err && err.message ? err.message : err));
         });
       } else {
         toast('已向 ' + peer.name + ' 发起配对，请在对方设备上点允许');
-        Promise.resolve(bridge.pair(id)).then(function (r) {
+        lanCall('pair', id).then(function (r) {
+          if (r && r.pending) return;    /* 安卓端异步执行，结果由 onSyncEvent 通知 */
           if (r && r.ok) { toast('配对成功'); return; }
           toast('配对失败：' + ((r && r.error) || '未知原因'));
         }).catch(function (err) {
@@ -4517,7 +4534,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     renderClearCount();
     renderAsrSettings();
     renderLanGroup();
-    if (lanBridge()) Promise.resolve(lanBridge().status()).then(lanApplyStatus).catch(function () {});
+    if (lanBridge()) lanCall('status').then(lanApplyStatus).catch(function () {});
     settingsOverlay.hidden = false;
     document.body.style.overflow = 'hidden';
     settingsOverlay.classList.add("positioning");
@@ -5821,7 +5838,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       var bridge = lanBridge();
       if (!bridge) return;
       try { if (typeof bridge.onEvent === 'function') bridge.onEvent(window.onSyncEvent); } catch (e) {}
-      Promise.resolve(bridge.status()).then(lanApplyStatus).catch(function () {});
+      lanCall('status').then(lanApplyStatus).catch(function () {});
     })();
 
     if (!('indexedDB' in window)) {
