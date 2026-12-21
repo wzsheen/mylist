@@ -82,32 +82,8 @@ final class WidgetGlow {
     static void clear() {
         frames = null;
         rest = null;
-        fade = null;
-        fadeWidth = 0;
         frameWidth = 0;
         frameHeight = 0;
-    }
-
-    private static Bitmap fade;
-    private static int fadeWidth;
-
-    /** 列表末行裁切处的溶解带：透明渐变到卡片底色，硬切口化成柔边 */
-    static Bitmap fade(Context context, float widthDp) {
-        float density = context.getResources().getDisplayMetrics().density * SCALE;
-        int width = Math.max(32, Math.round(widthDp * density));
-        int height = Math.max(8, Math.round(22f * density));
-        if (fade == null || fadeWidth != width) {
-            fadeWidth = width;
-            fade = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-            Canvas canvas = new Canvas(fade);
-            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            paint.setDither(true);
-            paint.setShader(new LinearGradient(0f, 0f, 0f, height,
-                    new int[]{0x0050328B, 0x4D50328B, 0xA650328B, 0xCC50328B},
-                    new float[]{0f, 0.4f, 0.75f, 1f}, Shader.TileMode.CLAMP));
-            canvas.drawRect(0f, 0f, width, height, paint);
-        }
-        return fade;
     }
 
     private static Bitmap render(int width, int height, int index, float density) {

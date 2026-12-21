@@ -86,20 +86,7 @@
                 android:cacheColorHint="@android:color/transparent"
                 android:overScrollMode="never"
                 android:scrollbars="none"
-                android:clipChildren="false"
-                android:requiresFadingEdge="vertical"
-                android:fadingEdgeLength="10dp" />
-
-            <!-- 末行被裁处的溶解过渡：渐变到卡片底色，硬切口化成柔边 -->
-            <ImageView
-                android:id="@+id/widget_list_fade"
-                android:layout_width="match_parent"
-                android:layout_height="22dp"
-                android:layout_gravity="bottom"
-                android:scaleType="fitXY"
-                android:clickable="false"
-                android:focusable="false"
-                android:importantForAccessibility="no" />
+                android:clipChildren="false" />
         </FrameLayout>
 
         <LinearLayout

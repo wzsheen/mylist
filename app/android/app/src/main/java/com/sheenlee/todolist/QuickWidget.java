@@ -266,11 +266,6 @@ public final class QuickWidget extends AppWidgetProvider {
         if (bitmaps) {
             views.setImageViewBitmap(R.id.widget_skin,
                     WidgetGlow.frame(context, listening ? glowPhase : WidgetGlow.STATIC, CARD_WIDTH_DP, heightDp));
-            // 只有列表真的装不下、末行被裁掉时才铺渐变；装得下时铺了会留下一条多余的色带
-            int visible = (int) Math.floor((heightDp - FIXED_DP) / ROW_DP);
-            boolean clipped = WidgetStore.tasks(context).length() > visible;
-            views.setImageViewBitmap(R.id.widget_list_fade,
-                    clipped ? WidgetGlow.fade(context, CARD_WIDTH_DP - 28f) : null);
         }
         int count = WidgetStore.tasks(context).length();
         if (count > 0) {
