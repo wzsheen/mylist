@@ -188,7 +188,7 @@
 
   /* ================= 概览卡 ================= */
   .overview {
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px; margin-bottom: 20px;
   }
   .stat {
@@ -1118,8 +1118,6 @@
       background: transparent; border: 0; border-radius: 0; box-shadow: none;
     }
     .stat + .stat { border-left: 1px solid var(--border); }
-    .stat:nth-child(2) { display: none; }
-    .stat:nth-child(4) { display: block; }
     .stat-top { margin-bottom: var(--sp-1); justify-content: center; }
     .stat-ico { display: none; }
     .stat-label { font-size: 12px; color: var(--text-3); }
@@ -2066,6 +2064,77 @@ html[data-theme="dark"] body .tasks .task.overdue .priority-label.is-urgent { ba
 html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
   background: #f2c94c17; border-color: #d9b2574a; color: #e6c98b;
 }
+
+/* 桌面壳：顶部三张概览卡（A 横排排版 + B 右下角图标水印）；三卡与输入框同宽，右侧统计栏顶边齐平 */
+.overview .stat-wm { display: none; }
+/* 桌面壳：状态筛选排（全部 / 未完成 / 已完成 / 已逾期）改为胶囊分段，选中为实心紫 */
+html.shell #statusSeg {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 999px;
+  border: 1px solid rgba(193, 165, 235, .22);
+  background: rgba(24, 17, 36, .72);
+  box-shadow: none;
+}
+html.shell[data-theme="light"] #statusSeg {
+  background: rgba(253, 252, 255, .78);
+  border-color: rgba(112, 65, 188, .18);
+}
+html.shell #statusSeg button {
+  height: 24px; padding: 0 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 500; gap: 4px;
+  color: var(--text-3); border: 0; background: transparent;
+}
+html.shell #statusSeg button:hover { color: var(--text); }
+html.shell #statusSeg button.on { background: #7136a8; color: #fff; font-weight: 600; }
+html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75; }
+@media (min-width: 1081px) {
+  html.shell body .overview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 8px;
+  }
+  html.shell body .overview .stat {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    grid-template-areas: "ico lb val" "ico sb val";
+    align-content: center; align-items: center;
+    column-gap: 10px; row-gap: 3px;
+    height: 72px; padding: 0 14px; border-radius: 18px;
+    overflow: hidden;
+  }
+  html.shell body .overview .stat-top { display: contents; }
+  html.shell body .overview .stat-ico {
+    grid-area: ico; position: relative; z-index: 1;
+    width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px;
+    color: var(--accent);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 10%, transparent));
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  }
+  html.shell body .overview .stat-ico svg { width: 15px; height: 15px; }
+  html.shell body .overview .stat-label {
+    grid-area: lb; position: relative; z-index: 1; align-self: end;
+    font-size: 12px; line-height: 1.25; color: var(--text-2); white-space: nowrap;
+  }
+  html.shell body .overview .stat-sub {
+    grid-area: sb; position: relative; z-index: 1; align-self: start;
+    margin-top: 0; font-size: 11px; line-height: 1.25; color: var(--text-3);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html.shell body .overview .stat-val {
+    grid-area: val; position: relative; z-index: 1;
+    margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -.02em;
+    line-height: 1; white-space: nowrap;
+  }
+  html.shell body .overview .stat-val small { font-size: 11.5px; font-weight: 500; color: var(--text-3); margin-left: 2px; }
+  html.shell body .overview .stat-wm {
+    display: block; position: absolute; right: -8px; bottom: -12px;
+    width: 62px; height: 62px; z-index: 0; pointer-events: none;
+    color: color-mix(in srgb, var(--accent) 11%, transparent);
+    transform: rotate(-8deg);
+  }
+  html.shell body .overview .stat-wm svg { width: 100%; height: 100%; display: block; }
+}
 </style>
 <script>
 (function () {
@@ -2127,51 +2196,50 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     </div>
   </header>
 
-  <section class="overview" aria-label="数据概览">
-    <div class="stat">
-      <div class="stat-top">
-        <span class="stat-label"><span class="lbl-l">今日待办</span><span class="lbl-s">今日</span></span>
-        <span class="stat-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-        </span>
-      </div>
-      <div class="stat-val"><span id="statPending">0</span><small>件</small></div>
-      <div class="stat-sub" id="statPendingSub">全部未完成</div>
-    </div>
-    <div class="stat">
-      <div class="stat-top">
-        <span class="stat-label"><span class="lbl-l">本周完成</span><span class="lbl-s">本周</span></span>
-        <span class="stat-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14.01l-3-3"/></svg>
-        </span>
-      </div>
-      <div class="stat-val"><span id="statWeek">0</span><small>件</small></div>
-      <div class="stat-sub" id="statWeekSub">较上周 —</div>
-    </div>
-    <div class="stat">
-      <div class="stat-top">
-        <span class="stat-label"><span class="lbl-l">完成率</span><span class="lbl-s">完成率</span></span>
-        <span class="stat-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-        </span>
-      </div>
-      <div class="stat-val"><span id="statRate">0</span><small>%</small></div>
-      <div class="stat-sub" id="statRateSub">共 0 条任务</div>
-    </div>
-    <div class="stat">
-      <div class="stat-top">
-        <span class="stat-label"><span class="lbl-l">连续打卡</span><span class="lbl-s">连续</span></span>
-        <span class="stat-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        </span>
-      </div>
-      <div class="stat-val"><span id="statStreak">0</span><small>天</small></div>
-      <div class="stat-sub" id="statStreakSub">最长 0 天</div>
-    </div>
-  </section>
-
   <div class="layout">
     <div class="main-col">
+
+      <section class="overview" aria-label="数据概览">
+        <div class="stat">
+          <span class="stat-wm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          </span>
+          <div class="stat-top">
+            <span class="stat-label"><span class="lbl-l">今日待办</span><span class="lbl-s">今日</span></span>
+            <span class="stat-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </span>
+          </div>
+          <div class="stat-val"><span id="statPending">0</span><small>件</small></div>
+          <div class="stat-sub" id="statPendingSub">全部未完成</div>
+        </div>
+        <div class="stat">
+          <span class="stat-wm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          </span>
+          <div class="stat-top">
+            <span class="stat-label"><span class="lbl-l">完成率</span><span class="lbl-s">完成率</span></span>
+            <span class="stat-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            </span>
+          </div>
+          <div class="stat-val"><span id="statRate">0</span><small>%</small></div>
+          <div class="stat-sub" id="statRateSub">共 0 条任务</div>
+        </div>
+        <div class="stat">
+          <span class="stat-wm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </span>
+          <div class="stat-top">
+            <span class="stat-label"><span class="lbl-l">连续打卡</span><span class="lbl-s">连续</span></span>
+            <span class="stat-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
+          </div>
+          <div class="stat-val"><span id="statStreak">0</span><small>天</small></div>
+          <div class="stat-sub" id="statStreakSub">最长 0 天</div>
+        </div>
+      </section>
 
       <div class="capture-dock"><button type="button" id="widgetClose" hidden>关闭</button>
         <div class="capture-options"><div class="chips" id="tagChips"></div><details id="draftPriority"><summary>优先级</summary><div class="priority-pop"></div></details></div>
@@ -2792,19 +2860,6 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     })();
     var weekAdded = all.filter(function (t) { return t.createdAt >= wkStart; }).length;
     el('statPendingSub').textContent = weekAdded > 0 ? '本周新增 ' + weekAdded + ' 件' : '本周暂无新增';
-
-    var weekDone = done.filter(function (t) { return t.completedAt >= wkStart; }).length;
-    var lastWeekDone = done.filter(function (t) {
-      return t.completedAt >= wkStart - 7 * DAY && t.completedAt < wkStart;
-    }).length;
-    el('statWeek').textContent = weekDone;
-    if (lastWeekDone === 0) {
-      el('statWeekSub').textContent = weekDone > 0 ? '上周无记录' : '上周 0 件';
-    } else {
-      var diff = Math.round((weekDone - lastWeekDone) / lastWeekDone * 100);
-      el('statWeekSub').innerHTML = '<span class="' + (diff >= 0 ? 'up' : '') + '">' +
-        (diff >= 0 ? '↑ ' : '↓ ') + Math.abs(diff) + '%</span> 较上周';
-    }
 
     el('statRate').textContent = rate;
     el('statRateSub').textContent = total ? '共 ' + total + ' 条任务' : '还没有任务';
