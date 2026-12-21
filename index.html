@@ -198,7 +198,6 @@
   }
   .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
   .stat-label { font-size: 12px; color: var(--text-2); }
-  .lbl-s { display: none; }
   .stat-ico {
     width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
     background: var(--accent-soft); color: var(--accent); flex: 0 0 26px;
@@ -1121,8 +1120,6 @@
     .stat-top { margin-bottom: var(--sp-1); justify-content: center; }
     .stat-ico { display: none; }
     .stat-label { font-size: 12px; color: var(--text-3); }
-    .lbl-l { display: none; }
-    .lbl-s { display: inline; }
     .stat-val { font-size: 20px; font-weight: 600; }
     .stat-val small { font-size: 12px; margin-left: 2px; }
     .stat-sub { display: none; }
@@ -2268,7 +2265,7 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
           </span>
           <div class="stat-top">
-            <span class="stat-label"><span class="lbl-l">今日待办</span><span class="lbl-s">今日</span></span>
+            <span class="stat-label">今日待办</span>
             <span class="stat-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
             </span>
@@ -2281,7 +2278,7 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
           </span>
           <div class="stat-top">
-            <span class="stat-label"><span class="lbl-l">完成率</span><span class="lbl-s">完成率</span></span>
+            <span class="stat-label">完成率</span>
             <span class="stat-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
             </span>
@@ -2294,7 +2291,7 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           </span>
           <div class="stat-top">
-            <span class="stat-label"><span class="lbl-l">连续打卡</span><span class="lbl-s">连续</span></span>
+            <span class="stat-label">连续打卡</span>
             <span class="stat-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
             </span>
