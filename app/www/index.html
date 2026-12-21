@@ -1942,6 +1942,10 @@ html #composer #micBtn.rec {
 }
 html.widget-capture #composer #micBtn.rec { background:rgba(229,72,77,.92); color:#fff; }
 html[data-theme=dark] #draftPriority summary{background:#30213e;color:#f5edff;border-color:#685184}
+/* 平板/桌面（输入区在页面上方）：优先级面板向下展开，避免向上撑出窗口被顶部裁掉；手机端输入区固定在底部，仍向上展开 */
+@media (min-width: 721px) {
+  #draftPriority .priority-pop { top: calc(100% + 6px); bottom: auto; z-index: 30; }
+}
 
 :root:root[data-theme="dark"] {
  --bg:#17111f;--card:#2b2038;--card-2:#21182c;--border:#584469;--border-strong:#79618e;
@@ -2899,6 +2903,7 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
     draftPriority.refresh();
     var has = !!(taskInput.value.trim() || state.pendingImages.length || state.uploading.length);
     document.body.classList.toggle('has-draft', has);
+    if (!has && priorityMenu) priorityMenu.open = false;
     taskInput.style.height = 'auto';
     taskInput.style.height = Math.min(taskInput.scrollHeight + taskInput.offsetHeight - taskInput.clientHeight, 144) + 'px';
   }
@@ -3208,6 +3213,17 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
 
   var priorityMenu = el('draftPriority');
   var draftPriority = priorityFields(priorityMenu.querySelector('.priority-pop'), {}, priorityMenu);
+  /* 优先级面板：点外面任意位置或按 Esc 都收起 */
+  document.addEventListener('pointerdown', function (e) {
+    if (priorityMenu.open && !priorityMenu.contains(e.target)) priorityMenu.open = false;
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && priorityMenu.open) {
+      priorityMenu.open = false;
+      var s = priorityMenu.querySelector('summary');
+      if (s) s.focus();
+    }
+  });
   function renderDeadlines() { if (!state.editingId) renderTasks(); }
   setInterval(renderDeadlines, 15000);
   document.addEventListener('visibilitychange', function () {
