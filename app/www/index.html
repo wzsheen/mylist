@@ -1854,7 +1854,7 @@ html.widget-capture #composer .voice-live .vl-dot { background:#c93a3f; }
 html.widget-capture #composer .voice-live .vl-txt { color:#8b3a54; }
 html.widget-capture #composer .voice-live .vl-timer { color:#6f5b8e; }
 
-#draftPriority .priority-pop{width:280px;padding:14px;background:var(--card);border-radius:20px;box-shadow:0 12px 32px #17133335;gap:10px}
+.priority-pop{width:280px;padding:14px;background:var(--card);border-radius:20px;box-shadow:0 12px 32px #17133335;gap:10px}
 .priority-pop label:nth-child(-n+2){padding:10px;border-radius:12px;background:var(--accent-soft);font-weight:600}
 .priority-pop label:nth-child(n+3){font-size:11px;color:var(--text-2)}
 .priority-pop input:not([type=checkbox]){padding:7px;border-radius:9px;background:var(--card-2);color:var(--text)}
@@ -1922,12 +1922,12 @@ html[data-theme=dark] body .task :is(.icon-btn,.cbox):not(.confirm-delete) {colo
 html[data-theme=dark] body .task.done .cbox {background:#b99afa}
 html[data-theme=dark] body .task.done .cbox svg {color:#251436}
 
-#draftPriority .priority-pop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(280px,calc(100vw - 48px));padding:14px;border-radius:20px}
-#draftPriority .priority-pop label:nth-child(-n+2){display:inline-flex;flex-direction:row;justify-content:flex-start;padding:10px;border:0;border-radius:12px;background:var(--accent-soft)}
-#draftPriority .priority-pop label:nth-child(n+3){display:grid;gap:2px;padding:0}
-#draftPriority .priority-pop input:not([type=checkbox]){width:100%;text-align:start;padding:7px;border:1px solid var(--border);border-radius:9px;background:var(--card-2);color:var(--text)}
-#draftPriority .priority-pop input[type=checkbox]{appearance:auto;width:auto;height:auto}
-html[data-theme=dark] #draftPriority .priority-pop{--card-2:#21182c;--border:#624d79;--text:#f5edff;--text-2:#d3c3e7;background:#2c203b;color:var(--text);color-scheme:dark}
+.priority-pop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(280px,calc(100vw - 48px));padding:14px;border-radius:20px}
+.priority-pop label:nth-child(-n+2){display:inline-flex;flex-direction:row;justify-content:flex-start;padding:10px;border:0;border-radius:12px;background:var(--accent-soft)}
+.priority-pop label:nth-child(n+3){display:grid;gap:2px;padding:0}
+.priority-pop input:not([type=checkbox]){width:100%;text-align:start;padding:7px;border:1px solid var(--border);border-radius:9px;background:var(--card-2);color:var(--text)}
+.priority-pop input[type=checkbox]{appearance:auto;width:auto;height:auto}
+html[data-theme=dark] .priority-pop{--card-2:#21182c;--border:#624d79;--text:#f5edff;--text-2:#d3c3e7;background:#2c203b;color:var(--text);color-scheme:dark}
 html[data-theme=dark] #composer{--text:#f5edff;--text-2:#e3d2f5;--text-3:#cbb9df;color:var(--text)}
 html[data-theme=dark] #composer #taskInput{color:var(--text)}
 html[data-theme=dark] #composer #taskInput::placeholder{color:var(--text-3);opacity:1}
@@ -1939,9 +1939,14 @@ html #composer #micBtn.rec {
 }
 html.widget-capture #composer #micBtn.rec { background:rgba(229,72,77,.92); color:#fff; }
 html[data-theme=dark] #draftPriority summary{background:#30213e;color:#f5edff;border-color:#685184}
-/* 平板/桌面（输入区在页面上方）：优先级面板向下展开，避免向上撑出窗口被顶部裁掉；手机端输入区固定在底部，仍向上展开 */
+/* 平板/桌面（输入区在页面上方）：优先级面板不在上方弹，而是在输入卡片左下方直接占位展开，避免遮挡添加/语音等按钮；手机端输入区固定在底部，仍向上展开 */
 @media (min-width: 721px) {
   #draftPriority .priority-pop { top: calc(100% + 6px); bottom: auto; z-index: 30; }
+  .capture-dock.prio-inline > #composer { margin-bottom: 6px; }
+  .capture-dock.prio-inline > .priority-pop {
+    position: static; left: auto; right: auto; top: auto; bottom: auto;
+    display: grid; width: 280px; max-width: 100%; margin: 0 0 14px; z-index: auto;
+  }
 }
 
 :root:root[data-theme="dark"] {
@@ -2900,7 +2905,7 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
     draftPriority.refresh();
     var has = !!(taskInput.value.trim() || state.pendingImages.length || state.uploading.length);
     document.body.classList.toggle('has-draft', has);
-    if (!has && priorityMenu) priorityMenu.open = false;
+    if (!has && priorityMenu && priorityMenu.open) closePriority();
     taskInput.style.height = 'auto';
     taskInput.style.height = Math.min(taskInput.scrollHeight + taskInput.offsetHeight - taskInput.clientHeight, 144) + 'px';
   }
@@ -3209,14 +3214,37 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
   }
 
   var priorityMenu = el('draftPriority');
-  var draftPriority = priorityFields(priorityMenu.querySelector('.priority-pop'), {}, priorityMenu);
+  var priorityPop = priorityMenu.querySelector('.priority-pop');
+  var draftPriority = priorityFields(priorityPop, {}, priorityMenu);
+  var priorityMq = window.matchMedia('(min-width: 721px)');
+  /* 平板/桌面：面板挪到输入卡片左下方原位占位展开，不遮挡语音/添加等按钮；手机端保持吸底向上弹出 */
+  function placePriorityPop() {
+    if (!priorityPop) return;
+    var dock = priorityMenu.closest('.capture-dock');
+    if (!dock) return;
+    var inline = priorityMenu.open && priorityMq.matches && !document.documentElement.classList.contains('widget-capture');
+    if (inline) {
+      if (priorityPop.parentNode !== dock) dock.appendChild(priorityPop);
+      dock.classList.add('prio-inline');
+    } else {
+      if (priorityPop.parentNode !== priorityMenu) priorityMenu.appendChild(priorityPop);
+      dock.classList.remove('prio-inline');
+    }
+  }
+  function closePriority() {
+    if (!priorityMenu.open) return;
+    priorityMenu.open = false;
+    placePriorityPop();
+  }
+  priorityMenu.addEventListener('toggle', placePriorityPop);
+  window.addEventListener('resize', function () { if (priorityMenu.open) placePriorityPop(); });
   /* 优先级面板：点外面任意位置或按 Esc 都收起 */
   document.addEventListener('pointerdown', function (e) {
-    if (priorityMenu.open && !priorityMenu.contains(e.target)) priorityMenu.open = false;
+    if (priorityMenu.open && !priorityMenu.contains(e.target) && !priorityPop.contains(e.target)) closePriority();
   }, true);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && priorityMenu.open) {
-      priorityMenu.open = false;
+      closePriority();
       var s = priorityMenu.querySelector('summary');
       if (s) s.focus();
     }
@@ -3810,8 +3838,8 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
     dbPut('tasks', task).then(function () {
       taskInput.value = '';
       draftPriority.reset();
-      draftPriority = priorityFields(priorityMenu.querySelector('.priority-pop'), {}, priorityMenu);
-      priorityMenu.open = false;
+      draftPriority = priorityFields(priorityPop, {}, priorityMenu);
+      closePriority();
       state.pendingImages = [];
       renderPending();
       renderAll();
