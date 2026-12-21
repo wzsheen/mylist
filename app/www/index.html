@@ -984,6 +984,20 @@
   @keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
 
   /* ================= 响应式 ================= */
+  /* ================= 桌面宽屏：收紧纵向留白 =================
+     大屏上横向已很宽，顶栏 / 概览 / 侧栏卡片之间的竖向空隙容易显得松散，
+     这里统一压紧，手机与窄窗布局不受影响。 */
+  @media (min-width: 1081px) {
+    body { padding-top: 20px; }
+    .topbar { margin-bottom: 14px; }
+    .overview { margin-bottom: 14px; gap: 12px; }
+    .stat { padding: 13px 18px 14px; }
+    .stat-top { margin-bottom: 8px; }
+    .panel { gap: 10px; }
+    .panel .card { padding: 13px 16px 14px; }
+    .card-head { margin-bottom: 10px; }
+  }
+
   @media (max-width: 1080px) {
     .layout { grid-template-columns: 1fr; }
     .panel { position: static; display: grid; grid-template-columns: 1fr 1fr; }
