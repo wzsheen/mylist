@@ -775,6 +775,18 @@
   .row .row-val { color: var(--text-3); font-size: 12px; flex: 0 0 auto; }
   .row.danger .row-name { color: var(--danger); }
 
+  /* 局域网同步：已发现设备行（主按钮 + 解除） */
+  .lan-peer-main {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+    padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left;
+  }
+  .lan-peer-main:disabled { opacity: .55; }
+  .lan-forget {
+    flex: 0 0 auto; border: 0; background: transparent; color: var(--text-3);
+    font-size: 12px; padding: 4px 6px; border-radius: 6px;
+  }
+  .lan-forget:hover { color: var(--danger); background: rgba(229,72,77,.1); }
+
   .tag-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
   .tag-del {
     width: 26px; height: 26px; border-radius: 6px; border: 0; background: transparent;
@@ -2239,6 +2251,18 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
         </div>
       </div>
 
+      <div class="group" id="lanGroup" hidden>
+        <div class="group-label">局域网同步</div>
+        <div class="row-list">
+          <button class="row" id="lanToggle">
+            <span class="row-name">手机与电脑同步</span>
+            <span class="row-val" id="lanState">关 ›</span>
+          </button>
+        </div>
+        <div class="row-list" id="lanPeers" style="margin-top:8px" hidden></div>
+        <p class="asr-hint" id="lanHint" style="margin-top:8px">打开后，同一 Wi-Fi 下同时打开 App 的设备会自动出现在这里，不用输入地址。</p>
+      </div>
+
       <div class="update-block">
         <button class="version version-btn" type="button" id="versionNote">
           <span id="versionText">v1.3</span>
@@ -2328,6 +2352,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
   var state = {
     tasks: [],
     tags: [],
+    tagsUpdatedAt: 0,
     filter: { status: 'all', tag: 'all' },
     theme: 'system',
     activeTagId: DEFAULT_TAGS[0].id,
@@ -2431,7 +2456,13 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
   }
   function dbGetAll(s) { return req(os(s).getAll()); }
   function dbGet(s, k) { return req(os(s).get(k)); }
-  function dbPut(s, v) { return req(os(s, 'readwrite').put(v)); }
+  function dbPut(s, v) {
+    return req(os(s, 'readwrite').put(v)).then(function (r) {
+      /* 任务或分类变了就通知原生层（局域网同步用）；合并远端数据时由 lanApplying 挡掉，避免来回互推 */
+      if (!lanApplying && (s === 'tasks' || s === 'meta')) lanNotifyLocalChange();
+      return r;
+    });
+  }
   function dbDel(s, k) { return req(os(s, 'readwrite')['delete'](k)); }
 
   /* ================= 图片 ================= */
@@ -3933,7 +3964,10 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
 
   /* ================= 标签管理 ================= */
   function saveTags() {
+    state.tagsUpdatedAt = Date.now();
     return dbPut('meta', { key: 'tags', value: state.tags }).then(function () {
+      return dbPut('meta', { key: 'tagsUpdatedAt', value: state.tagsUpdatedAt });
+    }).then(function () {
       renderFilters();
       renderTagManage();
       renderTagPick();
@@ -4068,7 +4102,11 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
         return chain.then(function () {
           if (Array.isArray(data.tags) && data.tags.length) {
             state.tags = data.tags;
-            return dbPut('meta', { key: 'tags', value: data.tags });
+            state.tagsUpdatedAt = Date.now();
+            return Promise.all([
+              dbPut('meta', { key: 'tags', value: data.tags }),
+              dbPut('meta', { key: 'tagsUpdatedAt', value: state.tagsUpdatedAt })
+            ]);
           }
         }).then(function () { return added; });
       });
@@ -4097,6 +4135,272 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       toast('已清空 ' + done.length + ' 条');
     });
   }
+
+  /* ================= 局域网同步：数据合并（页面侧） =================
+     传输在原生层：桌面端是 Electron 主进程，安卓端是原生桥。两边约定一致：
+       window.__lanGetState()     返回当前全量 { tasks, tags, tagsUpdatedAt }
+       window.__lanApply(remote)  与远端合并、落库，返回合并后的全量（带 changed 计数）
+     合并规则：
+       - 任务按 id 对比 updatedAt，新者胜；删除用 deletedAt 墓碑传播（整条记录保留）
+       - 分类的顺序、增删、改名整表按 tagsUpdatedAt 取新
+       - 图片不同步：远端任务引用的图片本机没有就略过，本机任务原有的图片引用保留 */
+  var lanApplying = false;
+  var lanApplyQueue = Promise.resolve();
+
+  function lanSnapshot() {
+    return {
+      tasks: state.tasks.map(function (t) { return Object.assign({}, t); }),
+      tags: state.tags.map(function (t) { return Object.assign({}, t); }),
+      tagsUpdatedAt: Number(state.tagsUpdatedAt) || 0
+    };
+  }
+
+  function lanNotifyLocalChange() {
+    var bridge = window.NativeSync;
+    if (bridge && typeof bridge.notifyChange === 'function') {
+      try { bridge.notifyChange(); } catch (e) {}
+    }
+  }
+
+  function lanCleanTask(remoteTask, local, haveImg) {
+    var t = Object.assign({}, remoteTask);
+    t.id = String(t.id);
+    t.title = String(t.title == null ? '' : t.title);
+    t.note = String(t.note == null ? '' : t.note);
+    t.done = !!t.done;
+    t.tagId = t.tagId == null ? null : String(t.tagId);
+    t.createdAt = Number(t.createdAt) || 0;
+    t.updatedAt = Number(t.updatedAt) || 0;
+    t.completedAt = t.completedAt ? Number(t.completedAt) : null;
+    t.deletedAt = t.deletedAt ? Number(t.deletedAt) : null;
+    /* 只保留本机真有的图片，同时不丢本机任务原有的图片引用 */
+    var imgs = {};
+    (Array.isArray(t.images) ? t.images : []).forEach(function (id) { if (haveImg[id]) imgs[id] = true; });
+    if (local && Array.isArray(local.images)) local.images.forEach(function (id) { if (haveImg[id]) imgs[id] = true; });
+    t.images = Object.keys(imgs);
+    t.syncState = 'local';
+    return t;
+  }
+
+  function lanMergeRemote(remote) {
+    if (!remote || typeof remote !== 'object') return Promise.resolve(lanSnapshot());
+    return dbGetAll('images').then(function (images) {
+      var haveImg = {};
+      (images || []).forEach(function (im) { if (im && im.id) haveImg[im.id] = true; });
+
+      var result = state.tasks.slice();
+      var indexOf = {};
+      result.forEach(function (t, i) { indexOf[t.id] = i; });
+      var changed = 0;
+      var writes = [];
+
+      (Array.isArray(remote.tasks) ? remote.tasks : []).forEach(function (rt) {
+        if (!rt || typeof rt !== 'object' || typeof rt.id !== 'string' || !rt.id) return;
+        var idx = indexOf[rt.id];
+        var local = idx === undefined ? null : result[idx];
+        var ru = Number(rt.updatedAt) || 0;
+        var lu = local ? (Number(local.updatedAt) || 0) : -1;
+        if (local && ru <= lu) return;
+        var clean = lanCleanTask(rt, local, haveImg);
+        if (local) { result[idx] = clean; } else { indexOf[clean.id] = result.length; result.push(clean); }
+        writes.push(clean);
+        changed++;
+      });
+
+      var takeTags = false;
+      var rTagsAt = Number(remote.tagsUpdatedAt) || 0;
+      var nextTags = [];
+      if (Array.isArray(remote.tags) && remote.tags.length && rTagsAt > (Number(state.tagsUpdatedAt) || 0)) {
+        nextTags = remote.tags.filter(function (tg) {
+          return tg && typeof tg === 'object' && tg.id && tg.name;
+        }).map(function (tg) {
+          return { id: String(tg.id), name: String(tg.name).slice(0, 12), color: String(tg.color || TAG_COLORS[0]) };
+        });
+        takeTags = nextTags.length > 0;
+      }
+
+      var chain = Promise.resolve();
+      writes.forEach(function (t) { chain = chain.then(function () { return dbPut('tasks', t); }); });
+      if (takeTags) {
+        chain = chain.then(function () {
+          return dbPut('meta', { key: 'tags', value: nextTags });
+        }).then(function () {
+          return dbPut('meta', { key: 'tagsUpdatedAt', value: rTagsAt });
+        });
+      }
+
+      return chain.then(function () {
+        if (!writes.length && !takeTags) {
+          return { tasks: lanSnapshot().tasks, tags: lanSnapshot().tags, tagsUpdatedAt: Number(state.tagsUpdatedAt) || 0, changed: 0 };
+        }
+        return loadAll().then(function () {
+          renderAll();
+          return {
+            tasks: state.tasks.map(function (t) { return Object.assign({}, t); }),
+            tags: state.tags.map(function (t) { return Object.assign({}, t); }),
+            tagsUpdatedAt: Number(state.tagsUpdatedAt) || 0,
+            changed: changed + (takeTags ? 1 : 0)
+          };
+        });
+      });
+    });
+  }
+
+  window.__lanGetState = function () { return lanSnapshot(); };
+  window.__lanApply = function (remote) {
+    var job = lanApplyQueue.then(function () {
+      lanApplying = true;
+      return lanMergeRemote(remote).then(function (out) {
+        lanApplying = false;
+        return out;
+      }, function (err) {
+        lanApplying = false;
+        throw err;
+      });
+    });
+    lanApplyQueue = job.catch(function () {});
+    return job;
+  };
+
+  /* ---------- 局域网同步：设置页界面 ---------- */
+  var lanStatus = null;
+
+  function lanBridge() {
+    return window.NativeSync && typeof window.NativeSync.status === 'function' ? window.NativeSync : null;
+  }
+
+  function lanPeerVal(st, p) {
+    if (!p.online) return '离线';
+    if (!p.trusted) return '点击配对 ›';
+    if (st.syncing) return '同步中…';
+    return '点击同步 ›';
+  }
+
+  function renderLanGroup() {
+    var grp = document.getElementById('lanGroup');
+    if (!grp) return;
+    var bridge = lanBridge();
+    if (!bridge) { grp.hidden = true; return; }
+    grp.hidden = false;
+    var st = lanStatus || { enabled: false, peers: [] };
+    var on = !!st.enabled;
+    document.getElementById('lanState').textContent = on ? '开 ›' : '关 ›';
+    var hint = document.getElementById('lanHint');
+    var list = document.getElementById('lanPeers');
+    var peers = Array.isArray(st.peers) ? st.peers : [];
+    list.innerHTML = '';
+    if (!on) {
+      list.hidden = true;
+      hint.textContent = st.error
+        ? ('开启失败：' + st.error)
+        : '打开后，同一 Wi-Fi 下同时打开 App 的手机和电脑会自动出现在这里，不用输入地址。';
+      return;
+    }
+    list.hidden = peers.length === 0;
+    if (!peers.length) {
+      hint.textContent = '正在查找同一 Wi-Fi 下的设备…（两端都要打开 App 并开启同步）';
+      return;
+    }
+    hint.textContent = '已配对的设备打开后会自动同步；未配对的点一下，再到对方设备上点「允许」。' +
+      (st.ip ? '本机 ' + st.ip + ':' + st.port : '');
+    peers.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      var main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'lan-peer-main';
+      main.setAttribute('data-lan-peer', p.id);
+      var name = document.createElement('span');
+      name.className = 'row-name';
+      name.textContent = p.name;
+      var val = document.createElement('span');
+      val.className = 'row-val';
+      val.textContent = lanPeerVal(st, p);
+      main.appendChild(name);
+      main.appendChild(val);
+      if (!p.online) main.disabled = true;
+      row.appendChild(main);
+      if (p.trusted) {
+        var forget = document.createElement('button');
+        forget.type = 'button';
+        forget.className = 'lan-forget';
+        forget.setAttribute('data-lan-forget', p.id);
+        forget.textContent = '解除';
+        row.appendChild(forget);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  function lanApplyStatus(st) {
+    if (!st) return;
+    lanStatus = st;
+    renderLanGroup();
+  }
+
+  window.onSyncEvent = function (payload) {
+    if (typeof payload === 'string') {
+      try { payload = JSON.parse(payload); } catch (e) { return; }
+    }
+    if (!payload) return;
+    if (payload.type === 'status') { lanApplyStatus(payload.status); return; }
+    if (payload.type === 'notice') { if (payload.message) toast(payload.message); return; }
+  };
+
+  (function bindLanGroup() {
+    var toggle = document.getElementById('lanToggle');
+    var list = document.getElementById('lanPeers');
+    if (!toggle || !list) return;
+    toggle.addEventListener('click', function () {
+      var bridge = lanBridge();
+      if (!bridge) return;
+      var turningOn = !(lanStatus && lanStatus.enabled);
+      toast(turningOn ? '正在开启局域网同步…' : '已关闭局域网同步');
+      Promise.resolve(bridge.setEnabled(turningOn)).then(function (st) {
+        lanApplyStatus(st);
+        if (!turningOn) return;
+        if (st && st.error) toast('开启失败：' + st.error);
+        else toast('已开启，正在查找同一 Wi-Fi 下的设备');
+      }).catch(function (err) {
+        toast('操作失败：' + (err && err.message ? err.message : err));
+      });
+    });
+    list.addEventListener('click', function (e) {
+      var bridge = lanBridge();
+      if (!bridge) return;
+      var forgetBtn = e.target && e.target.closest ? e.target.closest('[data-lan-forget]') : null;
+      if (forgetBtn) {
+        var fid = forgetBtn.getAttribute('data-lan-forget');
+        if (!confirm('解除与这台设备的配对？解除后要重新配对才能再同步。')) return;
+        Promise.resolve(bridge.forget(fid)).then(function (st) {
+          lanApplyStatus(st);
+          toast('已解除配对');
+        });
+        return;
+      }
+      var peerBtn = e.target && e.target.closest ? e.target.closest('[data-lan-peer]') : null;
+      if (!peerBtn || peerBtn.disabled) return;
+      var id = peerBtn.getAttribute('data-lan-peer');
+      var peer = ((lanStatus && lanStatus.peers) || []).filter(function (p) { return p.id === id; })[0];
+      if (!peer) return;
+      if (peer.trusted) {
+        toast('正在与 ' + peer.name + ' 同步…');
+        Promise.resolve(bridge.sync(id)).then(function (r) {
+          if (r && !r.ok) toast('同步失败：' + (r.error || '未知原因'));
+        }).catch(function (err) {
+          toast('同步失败：' + (err && err.message ? err.message : err));
+        });
+      } else {
+        toast('已向 ' + peer.name + ' 发起配对，请在对方设备上点允许');
+        Promise.resolve(bridge.pair(id)).then(function (r) {
+          if (r && r.ok) { toast('配对成功'); return; }
+          toast('配对失败：' + ((r && r.error) || '未知原因'));
+        }).catch(function (err) {
+          toast('配对失败：' + (err && err.message ? err.message : err));
+        });
+      }
+    });
+  })();
 
   /* ================= 设置面板 ================= */
   /* 分段切换器滑块：把当前选中按钮的位置/宽度写入 CSS 变量，驱动高亮块平滑滑动 */
@@ -4212,6 +4516,8 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     renderSwatches();
     renderClearCount();
     renderAsrSettings();
+    renderLanGroup();
+    if (lanBridge()) Promise.resolve(lanBridge().status()).then(lanApplyStatus).catch(function () {});
     settingsOverlay.hidden = false;
     document.body.style.overflow = 'hidden';
     settingsOverlay.classList.add("positioning");
@@ -4677,14 +4983,26 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
 
   /* ================= 启动 ================= */
   function loadAll() {
-    return Promise.all([dbGetAll('tasks'), dbGet('meta', 'tags')]).then(function (res) {
+    return Promise.all([dbGetAll('tasks'), dbGet('meta', 'tags'), dbGet('meta', 'tagsUpdatedAt')]).then(function (res) {
       state.tasks = res[0] || [];
       var rec2 = res[1];
+      var recAt = res[2];
       if (rec2 && Array.isArray(rec2.value) && rec2.value.length) {
         state.tags = rec2.value;
+        if (recAt && Number(recAt.value)) {
+          state.tagsUpdatedAt = Number(recAt.value);
+        } else {
+          /* 老数据没有 tagsUpdatedAt：补一个当前时间，供局域网同步比较新旧 */
+          state.tagsUpdatedAt = Date.now();
+          return dbPut('meta', { key: 'tagsUpdatedAt', value: state.tagsUpdatedAt });
+        }
       } else {
         state.tags = DEFAULT_TAGS.slice();
-        return dbPut('meta', { key: 'tags', value: state.tags });
+        state.tagsUpdatedAt = Date.now();
+        return Promise.all([
+          dbPut('meta', { key: 'tags', value: state.tags }),
+          dbPut('meta', { key: 'tagsUpdatedAt', value: state.tagsUpdatedAt })
+        ]);
       }
     }).then(function () {
       /* 默认分类始终取排序后的第一位，保证输入框圆点与分类顺序一致 */
@@ -5496,6 +5814,15 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
 
     // App 内语音走云端 API，无需预加载本地模型
     renderAsrSettings();
+
+    // 局域网同步：有原生桥（桌面版 / 后续安卓版）才显示设置项
+    renderLanGroup();
+    (function initLanSync() {
+      var bridge = lanBridge();
+      if (!bridge) return;
+      try { if (typeof bridge.onEvent === 'function') bridge.onEvent(window.onSyncEvent); } catch (e) {}
+      Promise.resolve(bridge.status()).then(lanApplyStatus).catch(function () {});
+    })();
 
     if (!('indexedDB' in window)) {
       document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif">' +

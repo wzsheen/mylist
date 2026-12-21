@@ -250,8 +250,12 @@ function createSyncServer(opts) {
   function stop() {
     return new Promise(function (resolve) {
       if (!server) { resolve(); return; }
-      try { server.close(function () { resolve(); }); } catch (e) { resolve(); }
+      const s = server;
       server = null;
+      try {
+        if (typeof s.closeAllConnections === 'function') s.closeAllConnections();
+        s.close(function () { resolve(); });
+      } catch (e) { resolve(); }
     });
   }
 

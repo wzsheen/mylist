@@ -32,3 +32,19 @@ contextBridge.exposeInMainWorld('NativeWidget', {
   takeOps: () => '[]',
   takeOpenTask: () => ''
 });
+
+/* 局域网同步：发现、配对、互传都由主进程做，页面只负责合并 IndexedDB 里的数据 */
+contextBridge.exposeInMainWorld('NativeSync', {
+  status: () => ipcRenderer.invoke('sync:status'),
+  setEnabled: (on) => ipcRenderer.invoke('sync:set-enabled', !!on),
+  pair: (id) => ipcRenderer.invoke('sync:pair', String(id || '')),
+  sync: (id) => ipcRenderer.invoke('sync:sync', String(id || '')),
+  forget: (id) => ipcRenderer.invoke('sync:forget', String(id || '')),
+  notifyChange: () => ipcRenderer.send('sync:local-change'),
+  onEvent: (cb) => {
+    if (typeof cb !== 'function') return;
+    ipcRenderer.on('sync:event', (_e, payload) => {
+      try { cb(payload); } catch (err) {}
+    });
+  }
+});
