@@ -1947,6 +1947,10 @@ html[data-theme=dark] .priority-pop{color-scheme:dark}
 .priority-pop .pp-item input[type=date],.priority-pop .pp-item input[type=time]{
   position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none;overflow:hidden;font-size:16px;
 }
+/* 宽屏悬浮条在输入框上方：把选择器的锚点移到悬浮条下方，原生日期/时间弹窗跟随下移，不再盖住优先级卡片；手机端输入区在底部且用系统选择器，保持原位 */
+@media (min-width: 721px) {
+  .priority-pop .pp-item input[type=date],.priority-pop .pp-item input[type=time]{top:calc(100% + 14px)}
+}
 html[data-theme=dark] #composer{--text:#f5edff;--text-2:#e3d2f5;--text-3:#cbb9df;color:var(--text)}
 html[data-theme=dark] #composer #taskInput{color:var(--text)}
 html[data-theme=dark] #composer #taskInput::placeholder{color:var(--text-3);opacity:1}
