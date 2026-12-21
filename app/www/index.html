@@ -3275,7 +3275,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
   var lastListHtml = '';
   var taskExitPending = false, taskTransitionId = null, taskToggleQueue = [];
   var taskTransitionDone = null;
-  var stackRows = [], stackFrame = 0, stackNeedsMeasure = false;
+  var stackRows = [], stackFrame = 0, stackNeedsMeasure = false, groupHeads = [];
   var stackInner = false, stackPadTop = 0;
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -3295,6 +3295,8 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     taskList.style.setProperty('--stack-top', top + 'px');
     taskList.classList.toggle('stack-disabled', reducedMotion.matches);
     stackRows = [];
+    groupHeads = [];
+    var seenTask = false;
     // 累加未变换的占位高度；sticky 卡片的 offsetTop 会随滚动改变。
     Array.from(taskList.children).forEach(function (row, index) {
       row.style.zIndex = index + 1;
@@ -3303,6 +3305,9 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
         // 滚动容器带 padding-top 时，sticky 的 top 会叠加 padding，这里换算回相对容器顶的偏移
         row.style.top = (stackInner ? pin - stackPadTop : pin) + 'px';
         stackRows.push({ row: row, offset: offset, pin: pin, height: row.offsetHeight });
+        seenTask = true;
+      } else if (row.classList.contains('group-head')) {
+        groupHeads.push({ el: row, hasPrev: seenTask });
       }
       offset += row.offsetHeight + gap;
     });
@@ -3325,6 +3330,7 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     var front = stackRows[Math.max(0, Math.ceil(progress))];
     var frontBottom = front ? Math.min(viewBottom, Math.max(front.pin, listTop + front.offset) + front.height) : 0;
     var liftMax = stackInner ? stackPadTop : 32;
+    var pinnedCount = progress >= 0 ? Math.min(stackRows.length, Math.floor(progress) + 1) : 0;
     stackRows.forEach(function (item, index) {
       var depth = reducedMotion.matches ? 0 : Math.max(0, progress - index);
       var scale = 0.68 + 0.32 * Math.exp(-depth * 0.16);
@@ -3336,6 +3342,23 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       var clipPath = clip > 0 ? 'inset(0px 0px ' + clip.toFixed(2) + 'px)' : '';
       if (item.row.style.clipPath !== clipPath) item.row.style.clipPath = clipPath;
       item.row.classList.toggle('is-stacked', !reducedMotion.matches && progress > 0 && index <= Math.ceil(progress));
+    });
+    // 分组标题（已完成 / 已逾期）：上方已有卡片时，在贴近堆叠卡片前渐隐，滚回展开时渐显
+    var barrier = -Infinity;
+    if (progress > 0) {
+      for (var k = 0; k < pinnedCount; k++) {
+        var b = stackRows[k].row.getBoundingClientRect().bottom;
+        if (b > barrier) barrier = b;
+      }
+    }
+    groupHeads.forEach(function (head) {
+      var o = 1;
+      if (progress > 0 && head.hasPrev && barrier > -Infinity) {
+        var gap = head.el.getBoundingClientRect().top - barrier;
+        o = Math.max(0, Math.min(1, (gap - 14) / 58));
+      }
+      var s = o === 1 ? '' : o.toFixed(3);
+      if (head.el.style.opacity !== s) head.el.style.opacity = s;
     });
   }
 
