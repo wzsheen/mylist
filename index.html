@@ -3081,9 +3081,21 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
     fields[1].checked = task.manualUrgent ?? ['q1','q3'].includes(task.quadrant);
     fields[2].value = task.dueDate || '';
     fields[3].value = task.dueTime || '';
+    function isoDay(d) {
+      return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+    }
+    function nowHM() {
+      var d = new Date();
+      return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    }
     function read() {
+      var dueDate = fields[2].value, dueTime = fields[2].value ? fields[3].value : '';
+      if (draft) {
+        dueDate = userDate ? fields[2].value : isoDay(new Date());
+        dueTime = dueDate ? (userTime ? fields[3].value : nowHM()) : '';
+      }
       var v = {important:fields[0].checked, manualUrgent:fields[1].checked,
-        dueDate:fields[2].value, dueTime:fields[2].value ? fields[3].value : ''};
+        dueDate:dueDate, dueTime:dueTime};
       if (!draft) v.tagId = tagId;
       return v;
     }
@@ -3092,6 +3104,10 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
       var timeItem = container.querySelector('.pp-time');
       var dueVal = container.querySelector('.pp-due .pp-val');
       var timeVal = container.querySelector('.pp-time .pp-val');
+      var userDate = false, userTime = false;
+      fields[2].value = task.dueDate || isoDay(new Date());
+      fields[3].value = task.dueTime || nowHM();
+      fields[2].addEventListener('input', function () { userDate = true; });
       /* 日期在悬浮条里显示「今天/明天/周X/MM-DD」，不显示完整年份，省宽度 */
       function fmtDue(v) {
         if (!v) return '截止';
@@ -3124,10 +3140,8 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
       bindPicker(timeItem, fields[3]);
       /* 只选了时间没选日期时，自动补今天，避免时间被忽略 */
       fields[3].addEventListener('input', function () {
-        if (fields[3].value && !fields[2].value) {
-          var now = new Date();
-          fields[2].value = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
-        }
+        userTime = true;
+        if (fields[3].value && !fields[2].value) fields[2].value = isoDay(new Date());
       });
       function paint() {
         var value = read();
@@ -3136,11 +3150,18 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
         timeVal.textContent = value.dueTime || '时间';
         dueItem.classList.toggle('on', !!due);
         timeItem.classList.toggle('on', !!value.dueTime);
-        draft.querySelector('summary').textContent = [value.important && '重要',value.manualUrgent && '紧急',due && '截止 '+due.slice(5)].filter(Boolean).join(' · ') || '优先级';
+        var picked = userDate || userTime;
+        draft.querySelector('summary').textContent = [value.important && '重要',value.manualUrgent && '紧急',picked && due && '截止 '+due.slice(5)].filter(Boolean).join(' · ') || '优先级';
+      }
+      /* 每次打开悬浮条：未手动改过的日期/时间刷新为「今天 / 此刻」 */
+      function onOpen() {
+        if (!userDate) fields[2].value = isoDay(new Date());
+        if (!userTime) fields[3].value = nowHM();
+        paint();
       }
       function refresh() { paint(); }
       container.addEventListener('input', refresh);
-      return {read:read, refresh:refresh, reset:function(){
+      return {read:read, refresh:refresh, onOpen:onOpen, reset:function(){
         container.removeEventListener('input', refresh);
       }};
     }
@@ -3261,6 +3282,9 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
   var priorityMenu = el('draftPriority');
   var priorityPop = priorityMenu.querySelector('.priority-pop');
   var draftPriority = priorityFields(priorityPop, {}, priorityMenu);
+  priorityMenu.addEventListener('toggle', function () {
+    if (priorityMenu.open && draftPriority.onOpen) draftPriority.onOpen();
+  });
   function closePriority() {
     if (priorityMenu.open) priorityMenu.open = false;
   }
