@@ -986,16 +986,21 @@
   /* ================= 响应式 ================= */
   /* ================= 桌面宽屏：收紧纵向留白 =================
      大屏上横向已很宽，顶栏 / 概览 / 侧栏卡片之间的竖向空隙容易显得松散，
-     这里统一压紧，手机与窄窗布局不受影响。 */
+     这里统一压紧，手机与窄窗布局不受影响。
+     注意：深色主题有更高权重的 html[data-theme="dark"] 规则（overview 内边距、
+     #statsPanel 背景），所以这里用 html[data-theme] body 前缀压过它们。 */
   @media (min-width: 1081px) {
-    body { padding-top: 20px; }
-    .topbar { margin-bottom: 14px; }
-    .overview { margin-bottom: 14px; gap: 12px; }
-    .stat { padding: 13px 18px 14px; }
-    .stat-top { margin-bottom: 8px; }
-    .panel { gap: 10px; }
-    .panel .card { padding: 13px 16px 14px; }
-    .card-head { margin-bottom: 10px; }
+    body { padding-top: 12px; }
+    .topbar { margin-bottom: 8px; }
+    .overview { margin-bottom: 8px; gap: 12px; }
+    html[data-theme] body .overview { padding-block: 8px; }
+    .stat { padding: 10px 16px 11px; }
+    .stat-top { margin-bottom: 6px; }
+    .stat-val { line-height: 1.05; }
+    .stat-sub { margin-top: 2px; }
+    .panel { gap: 8px; }
+    .panel .card { padding: 12px 14px 13px; }
+    .card-head { margin-bottom: 8px; }
   }
 
   @media (max-width: 1080px) {
@@ -1802,8 +1807,13 @@ html[data-theme=dark] #draftPriority summary{background:#30213e;color:#f5edff;bo
  --heat-0:#241a2e;--heat-1:#48345e;--heat-2:#70539b;--heat-3:#9873d0;--heat-4:#c7a4ff;
  color-scheme:dark;
 }
-html[data-theme=dark] :is(#statsPanel,#settingsOverlay .sheet) {
+html[data-theme=dark] #settingsOverlay .sheet {
  background:linear-gradient(155deg,#2b2038,#181120);color:var(--text);
+}
+/* #statsPanel 只有手机端才是全屏层，需要底色；宽屏下它是透明列，
+   带底色会在卡片圆角外露出方形暗角，所以只在窄屏生效 */
+@media (max-width:720px) {
+ html[data-theme=dark] #statsPanel { background:linear-gradient(155deg,#2b2038,#181120);color:var(--text); }
 }
 html[data-theme=dark] :is(#statsPanel,#settingsOverlay) :is(button,input,select) {color:var(--text)}
 html[data-theme=dark] :is(#statsPanel,#settingsOverlay) :is(button.on,.btn-primary) {color:#24113b}
