@@ -1026,6 +1026,36 @@
     .panel { gap: 8px; }
     .panel .card { padding: 12px 14px 13px; }
     .card-head { margin-bottom: 8px; }
+
+    /* 桌面壳：上方内容固定不动，只有任务列表在状态筛选排下方独立滚动并堆叠 */
+    html.shell body {
+      height: 100vh; min-height: 0; overflow: hidden;
+      padding-bottom: 12px; display: flex; flex-direction: column;
+    }
+    html.shell .wrap { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+    html.shell .pull-refresh { display: none; }
+    html.shell .topbar, html.shell .overview { flex: 0 0 auto; }
+    html.shell .layout {
+      flex: 1 1 auto; min-height: 0; overflow: hidden;
+      align-items: stretch; grid-template-rows: minmax(0, 1fr);
+    }
+    html.shell .main-col { display: flex; flex-direction: column; min-height: 0; }
+    html.shell .capture-dock, html.shell .filters { flex: 0 0 auto; }
+    html.shell .filters { margin-bottom: 0; }
+    html.shell #taskList {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+      margin: 0; padding: 24px 6px 16px 0;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--accent) 42%, transparent) transparent;
+    }
+    html.shell #taskList > * { flex-shrink: 0; }
+    html.shell #taskList:empty { flex: 0 0 auto; padding: 0; }
+    html.shell .panel {
+      position: static; height: 100%; min-height: 0; overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--accent) 42%, transparent) transparent;
+    }
   }
 
   @media (max-width: 1080px) {
@@ -3194,13 +3224,22 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
   var taskExitPending = false, taskTransitionId = null, taskToggleQueue = [];
   var taskTransitionDone = null;
   var stackRows = [], stackFrame = 0, stackNeedsMeasure = false;
+  var stackInner = false, stackPadTop = 0;
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  /* 桌面壳宽屏：任务列表自己是滚动容器，堆叠以列表顶部（状态筛选排下方）为基准 */
+  function taskStackInner() {
+    return document.documentElement.classList.contains('shell') && window.matchMedia('(min-width: 1081px)').matches;
+  }
+
   function measureTaskStack() {
-    var top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0) + 46;
+    stackInner = taskStackInner();
+    stackPadTop = parseFloat(getComputedStyle(taskList).paddingTop) || 0;
+    var top = stackInner ? stackPadTop : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0) + 46;
     var gap = parseFloat(getComputedStyle(taskList).rowGap) || 0;
     var offset = 0;
     var dockHeight = document.querySelector('.capture-dock').offsetHeight;
+    var limitH = stackInner ? taskList.clientHeight : window.innerHeight - dockHeight;
     taskList.style.setProperty('--stack-top', top + 'px');
     taskList.classList.toggle('stack-disabled', reducedMotion.matches);
     stackRows = [];
@@ -3208,8 +3247,9 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     Array.from(taskList.children).forEach(function (row, index) {
       row.style.zIndex = index + 1;
       if (row.dataset.id) {
-        var pin = Math.min(top, window.innerHeight - dockHeight - 24 - row.offsetHeight);
-        row.style.top = pin + 'px';
+        var pin = Math.min(top, limitH - 24 - row.offsetHeight);
+        // 滚动容器带 padding-top 时，sticky 的 top 会叠加 padding，这里换算回相对容器顶的偏移
+        row.style.top = (stackInner ? pin - stackPadTop : pin) + 'px';
         stackRows.push({ row: row, offset: offset, pin: pin, height: row.offsetHeight });
       }
       offset += row.offsetHeight + gap;
@@ -3219,7 +3259,8 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
 
   function updateTaskStack() {
     var bounds = taskList.getBoundingClientRect();
-    var listTop = bounds.top;
+    var listTop = stackInner ? stackPadTop - taskList.scrollTop : bounds.top;
+    var viewBottom = stackInner ? taskList.clientHeight : bounds.bottom;
     var progress = -1;
     stackRows.forEach(function (item, index) {
       var start = item.offset - item.pin;
@@ -3230,14 +3271,15 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
       }
     });
     var front = stackRows[Math.max(0, Math.ceil(progress))];
-    var frontBottom = front ? Math.min(bounds.bottom, Math.max(front.pin, listTop + front.offset) + front.height) : 0;
+    var frontBottom = front ? Math.min(viewBottom, Math.max(front.pin, listTop + front.offset) + front.height) : 0;
+    var liftMax = stackInner ? stackPadTop : 32;
     stackRows.forEach(function (item, index) {
       var depth = reducedMotion.matches ? 0 : Math.max(0, progress - index);
       var scale = 0.68 + 0.32 * Math.exp(-depth * 0.16);
-      var lift = 32 * (1 - Math.exp(-depth * 0.26));
+      var lift = liftMax * (1 - Math.exp(-depth * 0.26));
       var transform = depth > 0 ? 'translateY(-' + lift.toFixed(2) + 'px) scale(' + scale.toFixed(4) + ')' : '';
       if (item.row.style.transform !== transform) item.row.style.transform = transform;
-      var top = Math.min(bounds.bottom - item.height, Math.max(item.pin, listTop + item.offset)) - lift;
+      var top = Math.min(viewBottom - item.height, Math.max(item.pin, listTop + item.offset)) - lift;
       var clip = depth > 0 ? Math.max(0, item.height - (frontBottom - top) / scale) : 0;
       var clipPath = clip > 0 ? 'inset(0px 0px ' + clip.toFixed(2) + 'px)' : '';
       if (item.row.style.clipPath !== clipPath) item.row.style.clipPath = clipPath;
@@ -3257,9 +3299,12 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
     });
   }
   window.addEventListener('scroll', scheduleTaskStack, { passive: true });
+  taskList.addEventListener('scroll', scheduleTaskStack, { passive: true });
   window.addEventListener('resize', function () { scheduleTaskStack(true); });
   reducedMotion.addEventListener('change', function () { scheduleTaskStack(true); });
-  new ResizeObserver(function () { scheduleTaskStack(true); }).observe(document.querySelector('.main-col'));
+  var stackRO = new ResizeObserver(function () { scheduleTaskStack(true); });
+  stackRO.observe(document.querySelector('.main-col'));
+  stackRO.observe(taskList);
 
   /* ================= 渲染：图表 ================= */
   function drawLineChart() {
