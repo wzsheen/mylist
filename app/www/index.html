@@ -1499,6 +1499,34 @@ html.shell .topbar .brand > .logo,
 html.shell .topbar .brand h1,
 html.shell .topbar .brand-sub > :not(#todayLabel) { display:none !important; }
 html.shell .topbar .brand-sub { margin:0; }
+/* 桌面壳输入区：去掉输入框自身的底与描边，与输入卡片融为一体；空置时在占位文字前显示闪烁光标 */
+html.shell .composer #taskInput {
+  padding-inline: 12px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.shell .input-wrap::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 6px;
+  width: 1.5px;
+  height: 17px;
+  border-radius: 1px;
+  background: var(--text);
+  pointer-events: none;
+  animation: shellCaret 1.06s steps(1, end) infinite;
+}
+html.shell .input-wrap:focus-within::before,
+html.shell body.has-draft .input-wrap::before { display: none; }
+@keyframes shellCaret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html.shell .input-wrap::before { animation: none; }
+}
 
 :root {--glass-glint:#ffffffd9;--glass-rim:#ffffffdb;--glass-edge:#fff;--glass-depth:#666eb425;--glass-shadow:#5366a266}
 :root[data-theme=dark] {--glass-glint:#ffffff25;--glass-rim:#a7dfef52;--glass-edge:#e9fcff4d;--glass-depth:#050a14aa;--glass-shadow:#000c}
@@ -2058,9 +2086,8 @@ html[data-theme="dark"] body .tasks .task.overdue .renew-btn {
         <div class="capture-options"><div class="chips" id="tagChips"></div><details id="draftPriority"><summary>优先级</summary><div class="priority-pop"></div></details></div>
       <div class="composer" id="composer">
         <div class="wave-bg" aria-hidden="true"><i></i><i></i></div>
-        <label class="sr-only" for="taskInput">新任务内容</label>
         <div class="input-wrap">
-          <textarea rows="1" id="taskInput" lang="zh-CN" inputmode="text" placeholder="记录一件事…  按 Enter 添加" autocomplete="off" enterkeyhint="done"></textarea>
+          <textarea rows="1" id="taskInput" lang="zh-CN" inputmode="text" aria-label="新任务内容" placeholder="记录一件事…  按 Enter 添加" autocomplete="off" enterkeyhint="done"></textarea>
           <div class="voice-live" aria-hidden="true">
             <span class="vl-dot"></span>
             <span class="vl-txt">正在聆听</span>
