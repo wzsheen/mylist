@@ -2915,7 +2915,10 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
     draftPriority.refresh();
     var has = !!(taskInput.value.trim() || state.pendingImages.length || state.uploading.length);
     document.body.classList.toggle('has-draft', has);
-    if (!has && priorityMenu && priorityMenu.open) closePriority();
+    if (!has) {
+      if (priorityMenu && priorityMenu.open) closePriority();
+      if (draftPriority.resetDefaults) draftPriority.resetDefaults();
+    }
     taskInput.style.height = 'auto';
     taskInput.style.height = Math.min(taskInput.scrollHeight + taskInput.offsetHeight - taskInput.clientHeight, 144) + 'px';
   }
@@ -3150,8 +3153,7 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
         timeVal.textContent = value.dueTime || '时间';
         dueItem.classList.toggle('on', !!due);
         timeItem.classList.toggle('on', !!value.dueTime);
-        var picked = userDate || userTime;
-        draft.querySelector('summary').textContent = [value.important && '重要',value.manualUrgent && '紧急',picked && due && '截止 '+due.slice(5)].filter(Boolean).join(' · ') || '优先级';
+        draft.querySelector('summary').textContent = '优先级';
       }
       /* 每次打开悬浮条：未手动改过的日期/时间刷新为「今天 / 此刻」 */
       function onOpen() {
@@ -3159,9 +3161,16 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
         if (!userTime) fields[3].value = nowHM();
         paint();
       }
+      function resetDefaults() {
+        userDate = false; userTime = false;
+        fields[0].checked = false; fields[1].checked = false;
+        fields[2].value = isoDay(new Date());
+        fields[3].value = nowHM();
+        paint();
+      }
       function refresh() { paint(); }
       container.addEventListener('input', refresh);
-      return {read:read, refresh:refresh, onOpen:onOpen, reset:function(){
+      return {read:read, refresh:refresh, onOpen:onOpen, resetDefaults:resetDefaults, reset:function(){
         container.removeEventListener('input', refresh);
       }};
     }
