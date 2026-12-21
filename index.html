@@ -1943,8 +1943,9 @@ html[data-theme=dark] .priority-pop{color-scheme:dark}
 }
 .priority-pop .pp-item:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
 .priority-pop .pp-item input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.priority-pop .pp-item:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .priority-pop .pp-item input[type=date],.priority-pop .pp-item input[type=time]{
-  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;
+  position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none;overflow:hidden;font-size:16px;
 }
 html[data-theme=dark] #composer{--text:#f5edff;--text-2:#e3d2f5;--text-3:#cbb9df;color:var(--text)}
 html[data-theme=dark] #composer #taskInput{color:var(--text)}
@@ -3056,22 +3057,6 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
     return task.dueTime ? day + ' ' + task.dueTime : day;
   }
 
-  function suggestedDate(title) {
-    var date = new Date();
-    var iso = title.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})(?!\d)/);
-    var weekday = title.match(/(?:周|星期)([一二三四五六日天])/);
-    var relative = title.match(/今天|明天|后天/);
-    if (iso) {
-      date = new Date(+iso[1], +iso[2]-1, +iso[3]);
-      if (date.getMonth() !== +iso[2]-1 || date.getDate() !== +iso[3]) return '';
-    } else if (weekday) {
-      var day = '日一二三四五六'.indexOf(weekday[1].replace('天','日'));
-      date.setDate(date.getDate() + (day-date.getDay()+7)%7);
-    } else if (relative) date.setDate(date.getDate() + ['今天','明天','后天'].indexOf(relative[0]));
-    else return '';
-    return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
-  }
-
   function priorityFields(container, task, draft) {
     var tagId = draft ? null : (task.tagId || (state.tags[0] && state.tags[0].id) || null);
     if (draft) {
@@ -3082,8 +3067,8 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
       container.innerHTML =
         '<label class="pp-item">' + icoFlag + '<input type="checkbox">重要</label>' +
         '<label class="pp-item">' + icoBolt + '<input type="checkbox">紧急</label>' +
-        '<label class="pp-item pp-due"><input type="date" aria-label="截止日期">' + icoCal + '<span class="pp-val">截止</span></label>' +
-        '<label class="pp-item pp-time"><input type="time" aria-label="截止时间">' + icoClock + '<span class="pp-val">时间</span></label>';
+        '<span class="pp-item pp-due" role="button" tabindex="0" aria-label="选择截止日期"><input type="date" tabindex="-1" aria-hidden="true">' + icoCal + '<span class="pp-val">截止</span></span>' +
+        '<span class="pp-item pp-time" role="button" tabindex="0" aria-label="选择截止时间"><input type="time" tabindex="-1" aria-hidden="true">' + icoClock + '<span class="pp-val">时间</span></span>';
     } else {
       container.innerHTML = '<label><input type="checkbox">重要</label><label><input type="checkbox">紧急</label>' +
         '<span class="pf-tags" role="listbox" aria-label="分类"></span>' +
@@ -3096,8 +3081,6 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
     fields[1].checked = task.manualUrgent ?? ['q1','q3'].includes(task.quadrant);
     fields[2].value = task.dueDate || '';
     fields[3].value = task.dueTime || '';
-    var manualDate = false;
-    fields[2].addEventListener('input', function () { manualDate = true; });
     function read() {
       var v = {important:fields[0].checked, manualUrgent:fields[1].checked,
         dueDate:fields[2].value, dueTime:fields[2].value ? fields[3].value : ''};
@@ -3121,6 +3104,31 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
         if (diff > 1 && diff < 7) return '周' + '日一二三四五六'.charAt(d.getDay());
         return v.slice(5);
       }
+      /* 点日期/时间整块都调原生选择器；原来透明 input 铺满整块，只有点到右端图标才有反应 */
+      function bindPicker(item, input) {
+        function open(e) {
+          if (e && e.target === input) return;
+          if (e) e.preventDefault();
+          try { input.focus({ preventScroll: true }); } catch (err) {}
+          try {
+            if (typeof input.showPicker === 'function') { input.showPicker(); return; }
+          } catch (err) {}
+          try { input.click(); } catch (err) {}
+        }
+        item.addEventListener('click', open);
+        item.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') open(e);
+        });
+      }
+      bindPicker(dueItem, fields[2]);
+      bindPicker(timeItem, fields[3]);
+      /* 只选了时间没选日期时，自动补今天，避免时间被忽略 */
+      fields[3].addEventListener('input', function () {
+        if (fields[3].value && !fields[2].value) {
+          var now = new Date();
+          fields[2].value = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+        }
+      });
       function paint() {
         var value = read();
         var due = value.dueDate;
@@ -3130,10 +3138,7 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
         timeItem.classList.toggle('on', !!value.dueTime);
         draft.querySelector('summary').textContent = [value.important && '重要',value.manualUrgent && '紧急',due && '截止 '+due.slice(5)].filter(Boolean).join(' · ') || '优先级';
       }
-      function refresh() {
-        if (!manualDate) fields[2].value = suggestedDate(taskInput.value);
-        paint();
-      }
+      function refresh() { paint(); }
       container.addEventListener('input', refresh);
       return {read:read, refresh:refresh, reset:function(){
         container.removeEventListener('input', refresh);
