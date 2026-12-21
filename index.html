@@ -1630,19 +1630,17 @@ html.shell body.has-draft .input-wrap::before { display: none; }
 #draftPriority{display:none;position:relative;flex:none}
 .has-draft #draftPriority{display:block}
 #draftPriority summary{cursor:pointer;list-style:none;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:5px 9px;color:var(--text);font-size:12px}
-.priority-pop{position:absolute;right:0;bottom:calc(100% + 6px);z-index:4;width:max-content;max-width:260px;padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--card);box-shadow:0 6px 20px #0003}
-.priority-pop,.priority-fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.priority-pop label,.priority-fields label{display:inline-flex;align-items:center;gap:4px;font-size:12px}
-.priority-pop input,.priority-fields input{color:var(--text);accent-color:var(--accent)}
+.priority-fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.priority-fields label{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.priority-fields input{color:var(--text);accent-color:var(--accent)}
 .priority-label{color:var(--text-2);font-size:11px}
 .tasks .task.overdue{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 88%,#de526c),var(--card-2));border:1px solid color-mix(in srgb,var(--border) 65%,#df6178);border-radius:18px}
 .task.overdue .priority-label{color:var(--danger)}
 
-.priority-pop,.priority-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px}
-.priority-pop{width:min(284px,calc(100vw - 48px));max-width:none;box-sizing:border-box}
-.priority-pop label,.priority-fields label{min-width:0;white-space:nowrap}
-.priority-pop label:nth-child(n+3),.priority-fields label:nth-child(n+3){display:grid;gap:2px}
-.priority-pop input:not([type=checkbox]),.priority-fields input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
+.priority-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px}
+.priority-fields label{min-width:0;white-space:nowrap}
+.priority-fields label:nth-child(n+3){display:grid;gap:2px}
+.priority-fields input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
 .task .priority-label{display:inline;margin:0}
   .task-heading { display:flex; align-items:baseline; gap:6px; min-width:0; }
   .task-category-dot { display:inline-block; flex:0 0 8px; height:8px; border-radius:50%; background:var(--category-color); }
@@ -1726,19 +1724,17 @@ html.shell body.has-draft .input-wrap::before { display: none; }
 #draftPriority{display:none;position:relative;flex:none}
 .has-draft #draftPriority{display:block}
 #draftPriority summary{cursor:pointer;list-style:none;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:5px 9px;color:var(--text);font-size:12px}
-.priority-pop{position:absolute;right:0;bottom:calc(100% + 6px);z-index:4;width:max-content;max-width:260px;padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--card);box-shadow:0 6px 20px #0003}
-.priority-pop,.priority-fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.priority-pop label,.priority-fields label{display:inline-flex;align-items:center;gap:4px;font-size:12px}
-.priority-pop input,.priority-fields input{color:var(--text);accent-color:var(--accent)}
+.priority-fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.priority-fields label{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.priority-fields input{color:var(--text);accent-color:var(--accent)}
 .priority-label{color:var(--text-2);font-size:11px}
 .tasks .task.overdue{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 88%,#de526c),var(--card-2));border:1px solid color-mix(in srgb,var(--border) 65%,#df6178);border-radius:18px}
 .task.overdue .priority-label{color:var(--danger)}
 
-.priority-pop,.priority-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px}
-.priority-pop{width:min(284px,calc(100vw - 48px));max-width:none;box-sizing:border-box}
-.priority-pop label,.priority-fields label{min-width:0;white-space:nowrap}
-.priority-pop label:nth-child(n+3),.priority-fields label:nth-child(n+3){display:grid;gap:2px}
-.priority-pop input:not([type=checkbox]),.priority-fields input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
+.priority-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px}
+.priority-fields label{min-width:0;white-space:nowrap}
+.priority-fields label:nth-child(n+3){display:grid;gap:2px}
+.priority-fields input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
 .task .priority-label{display:inline;margin:0}
   .task-heading { display:flex; align-items:baseline; gap:6px; min-width:0; }
   .task-category-dot { display:inline-block; flex:0 0 8px; height:8px; border-radius:50%; background:var(--category-color); }
@@ -1854,10 +1850,6 @@ html.widget-capture #composer .voice-live .vl-dot { background:#c93a3f; }
 html.widget-capture #composer .voice-live .vl-txt { color:#8b3a54; }
 html.widget-capture #composer .voice-live .vl-timer { color:#6f5b8e; }
 
-.priority-pop{width:280px;padding:14px;background:var(--card);border-radius:20px;box-shadow:0 12px 32px #17133335;gap:10px}
-.priority-pop label:nth-child(-n+2){padding:10px;border-radius:12px;background:var(--accent-soft);font-weight:600}
-.priority-pop label:nth-child(n+3){font-size:11px;color:var(--text-2)}
-.priority-pop input:not([type=checkbox]){padding:7px;border-radius:9px;background:var(--card-2);color:var(--text)}
 
 html[data-theme="light"]:not(.widget-capture) body {
  background-color:#f5f2fa;
@@ -1922,12 +1914,38 @@ html[data-theme=dark] body .task :is(.icon-btn,.cbox):not(.confirm-delete) {colo
 html[data-theme=dark] body .task.done .cbox {background:#b99afa}
 html[data-theme=dark] body .task.done .cbox svg {color:#251436}
 
-.priority-pop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(280px,calc(100vw - 48px));padding:14px;border-radius:20px}
-.priority-pop label:nth-child(-n+2){display:inline-flex;flex-direction:row;justify-content:flex-start;padding:10px;border:0;border-radius:12px;background:var(--accent-soft)}
-.priority-pop label:nth-child(n+3){display:grid;gap:2px;padding:0}
-.priority-pop input:not([type=checkbox]){width:100%;text-align:start;padding:7px;border:1px solid var(--border);border-radius:9px;background:var(--card-2);color:var(--text)}
-.priority-pop input[type=checkbox]{appearance:auto;width:auto;height:auto}
-html[data-theme=dark] .priority-pop{--card-2:#21182c;--border:#624d79;--text:#f5edff;--text-2:#d3c3e7;background:#2c203b;color:var(--text);color-scheme:dark}
+/* 草稿优先级悬浮条（方案 C）：轻量单行图标条，悬浮在「优先级」按钮正上方，不占位、不遮输入区按钮 */
+.priority-pop{
+  position:absolute;right:0;bottom:calc(100% + 8px);z-index:40;
+  display:flex;align-items:center;gap:2px;height:40px;padding:3px 4px;
+  width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;
+  border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--border));
+  background:linear-gradient(160deg,var(--card),var(--card-2));
+  box-shadow:inset 0 1px 0 #edd0ff26,0 12px 28px -10px #04020a99,0 0 22px -8px var(--accent-soft);
+  color:var(--text);
+}
+html[data-theme=dark] .priority-pop{color-scheme:dark}
+.priority-pop .pp-item{
+  position:relative;display:inline-flex;align-items:center;gap:5px;flex:none;
+  height:34px;padding:0 10px;border-radius:9px;
+  font-size:12px;line-height:1;color:var(--text-3);
+  cursor:pointer;white-space:nowrap;user-select:none;
+  transition:background .18s ease,color .18s ease;
+}
+.priority-pop .pp-item svg{width:13px;height:13px;flex:none}
+.priority-pop .pp-item svg,.priority-pop .pp-item .pp-val{pointer-events:none}
+.priority-pop .pp-item:hover{color:var(--text)}
+.priority-pop .pp-item.on,.priority-pop .pp-item:has(input:checked){color:var(--text);font-weight:600;background:var(--accent-soft)}
+.priority-pop .pp-item.on svg,.priority-pop .pp-item:has(input:checked) svg{color:var(--accent)}
+.priority-pop .pp-item.on::after,.priority-pop .pp-item:has(input:checked)::after{
+  content:"";position:absolute;left:10px;right:10px;bottom:3px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);pointer-events:none;
+}
+.priority-pop .pp-item:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.priority-pop .pp-item input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.priority-pop .pp-item input[type=date],.priority-pop .pp-item input[type=time]{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;
+}
 html[data-theme=dark] #composer{--text:#f5edff;--text-2:#e3d2f5;--text-3:#cbb9df;color:var(--text)}
 html[data-theme=dark] #composer #taskInput{color:var(--text)}
 html[data-theme=dark] #composer #taskInput::placeholder{color:var(--text-3);opacity:1}
@@ -1939,15 +1957,6 @@ html #composer #micBtn.rec {
 }
 html.widget-capture #composer #micBtn.rec { background:rgba(229,72,77,.92); color:#fff; }
 html[data-theme=dark] #draftPriority summary{background:#30213e;color:#f5edff;border-color:#685184}
-/* 平板/桌面（输入区在页面上方）：优先级面板不在上方弹，而是在输入卡片左下方直接占位展开，避免遮挡添加/语音等按钮；手机端输入区固定在底部，仍向上展开 */
-@media (min-width: 721px) {
-  #draftPriority .priority-pop { top: calc(100% + 6px); bottom: auto; z-index: 30; }
-  .capture-dock.prio-inline > #composer { margin-bottom: 6px; }
-  .capture-dock.prio-inline > .priority-pop {
-    position: static; left: auto; right: auto; top: auto; bottom: auto;
-    display: grid; width: 280px; max-width: 100%; margin: 0 0 14px; z-index: auto;
-  }
-}
 
 :root:root[data-theme="dark"] {
  --bg:#17111f;--card:#2b2038;--card-2:#21182c;--border:#584469;--border-strong:#79618e;
@@ -3066,8 +3075,15 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
   function priorityFields(container, task, draft) {
     var tagId = draft ? null : (task.tagId || (state.tags[0] && state.tags[0].id) || null);
     if (draft) {
-      container.innerHTML = '<label><input type="checkbox">重要</label><label><input type="checkbox">紧急</label>' +
-        '<label>截止日期<input type="date" aria-label="截止日期"></label><label>时间<input type="time" aria-label="截止时间"></label>';
+      var icoFlag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
+      var icoBolt = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+      var icoCal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
+      var icoClock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      container.innerHTML =
+        '<label class="pp-item">' + icoFlag + '<input type="checkbox">重要</label>' +
+        '<label class="pp-item">' + icoBolt + '<input type="checkbox">紧急</label>' +
+        '<label class="pp-item pp-due"><input type="date" aria-label="截止日期">' + icoCal + '<span class="pp-val">截止</span></label>' +
+        '<label class="pp-item pp-time"><input type="time" aria-label="截止时间">' + icoClock + '<span class="pp-val">时间</span></label>';
     } else {
       container.innerHTML = '<label><input type="checkbox">重要</label><label><input type="checkbox">紧急</label>' +
         '<span class="pf-tags" role="listbox" aria-label="分类"></span>' +
@@ -3089,13 +3105,37 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
       return v;
     }
     if (draft) {
+      var dueItem = container.querySelector('.pp-due');
+      var timeItem = container.querySelector('.pp-time');
+      var dueVal = container.querySelector('.pp-due .pp-val');
+      var timeVal = container.querySelector('.pp-time .pp-val');
+      /* 日期在悬浮条里显示「今天/明天/周X/MM-DD」，不显示完整年份，省宽度 */
+      function fmtDue(v) {
+        if (!v) return '截止';
+        var d = new Date(v + 'T00:00:00');
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var diff = Math.round((d - today) / 86400000);
+        if (diff === 0) return '今天';
+        if (diff === 1) return '明天';
+        if (diff === -1) return '昨天';
+        if (diff > 1 && diff < 7) return '周' + '日一二三四五六'.charAt(d.getDay());
+        return v.slice(5);
+      }
+      function paint() {
+        var value = read();
+        var due = value.dueDate;
+        dueVal.textContent = fmtDue(due);
+        timeVal.textContent = value.dueTime || '时间';
+        dueItem.classList.toggle('on', !!due);
+        timeItem.classList.toggle('on', !!value.dueTime);
+        draft.querySelector('summary').textContent = [value.important && '重要',value.manualUrgent && '紧急',due && '截止 '+due.slice(5)].filter(Boolean).join(' · ') || '优先级';
+      }
       function refresh() {
         if (!manualDate) fields[2].value = suggestedDate(taskInput.value);
-        var value = read();
-        draft.querySelector('summary').textContent = [value.important && '重要',value.manualUrgent && '紧急',value.dueDate && '截止 '+value.dueDate.slice(5)].filter(Boolean).join(' · ') || '优先级';
+        paint();
       }
       container.addEventListener('input', refresh);
-      return {read:read, refresh:refresh, reset:function () {
+      return {read:read, refresh:refresh, reset:function(){
         container.removeEventListener('input', refresh);
       }};
     }
@@ -3216,28 +3256,9 @@ html.shell #statusSeg button b { font-size: 11px; font-weight: 500; opacity: .75
   var priorityMenu = el('draftPriority');
   var priorityPop = priorityMenu.querySelector('.priority-pop');
   var draftPriority = priorityFields(priorityPop, {}, priorityMenu);
-  var priorityMq = window.matchMedia('(min-width: 721px)');
-  /* 平板/桌面：面板挪到输入卡片左下方原位占位展开，不遮挡语音/添加等按钮；手机端保持吸底向上弹出 */
-  function placePriorityPop() {
-    if (!priorityPop) return;
-    var dock = priorityMenu.closest('.capture-dock');
-    if (!dock) return;
-    var inline = priorityMenu.open && priorityMq.matches && !document.documentElement.classList.contains('widget-capture');
-    if (inline) {
-      if (priorityPop.parentNode !== dock) dock.appendChild(priorityPop);
-      dock.classList.add('prio-inline');
-    } else {
-      if (priorityPop.parentNode !== priorityMenu) priorityMenu.appendChild(priorityPop);
-      dock.classList.remove('prio-inline');
-    }
-  }
   function closePriority() {
-    if (!priorityMenu.open) return;
-    priorityMenu.open = false;
-    placePriorityPop();
+    if (priorityMenu.open) priorityMenu.open = false;
   }
-  priorityMenu.addEventListener('toggle', placePriorityPop);
-  window.addEventListener('resize', function () { if (priorityMenu.open) placePriorityPop(); });
   /* 优先级面板：点外面任意位置或按 Esc 都收起 */
   document.addEventListener('pointerdown', function (e) {
     if (priorityMenu.open && !priorityMenu.contains(e.target) && !priorityPop.contains(e.target)) closePriority();
