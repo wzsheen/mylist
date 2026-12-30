@@ -1,7 +1,14 @@
 {
-  "versionCode": 81,
-  "versionName": "1.3",
-  "url": "https://gh-proxy.org/https://github.com/wzsheen/mylist/releases/download/v1.3/mylist-v1.3-Android.apk",
+  "versionCode": 82,
+  "versionName": "1.4",
+  "url": "https://gh-proxy.org/https://github.com/wzsheen/mylist/releases/download/v1.4/mylist-v1.4-Android.apk",
   "size": 16781714,
-  "notes": "- 新增局域网同步：同一 Wi-Fi 下手机和电脑打开即互相发现，配对后自动同步（图片不同步）\n- 启动时自动检查更新，有新版本从底部弹出提示\n- 分类支持长按拖拽排序，首页分类与设置内列表同步\n- 新建任务的默认分类跟随排序后的第一位\n- 截止提醒：到期前 2 小时 / 1 小时 / 逾期 3 小时"
+  "notes": "- 新增Windows 桌面版：电脑上同样可用待办与便签，支持托盘、开机自启、全局快捷键等\n- 新增局域网同步：同一 Wi-Fi 下手机和电脑打开即互相发现，配对后自动同步（图片不同步）\n- 新增自动更新：启动时自动检查更新，有新版本从底部弹出提示\n- 新增分类排序：分类列表可长按调整排序\n- 新增已完成清理：已完成待办可心设定时间自动清理\n- 新增便签功能：卡片式便签墙 + 独立编辑页，支持分类、置顶、搜索、图片、语音转文字、Markdown 快捷输入与一键转为待办"
+}
+"windows": {
+  "versionCode": 82,
+  "versionName": "1.4",
+  "url": "https://gh-proxy.org/https://github.com/wzsheen/mylist/releases/download/v1.4/mylist-Windows-v1.4.0.exe",
+  "size": 123939404,
+  "notes": "- 新增Windows 桌面版：电脑上同样可用待办与便签，支持托盘、开机自启、全局快捷键等\n- 新增局域网同步：同一 Wi-Fi 下手机和电脑打开即互相发现，配对后自动同步（图片不同步）\n- 新增自动更新：启动时自动检查更新，有新版本从底部弹出提示\n- 新增分类排序：分类列表可长按调整排序\n- 新增已完成清理：已完成待办可心设定时间自动清理\n- 新增便签功能：卡片式便签墙 + 独立编辑页，支持分类、置顶、搜索、图片、语音转文字、Markdown 快捷输入与一键转为待办"
 }
